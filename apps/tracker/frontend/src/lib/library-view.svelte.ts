@@ -11,12 +11,12 @@
 // The backend-less GitHub Pages build has its whole (small) library in memory,
 // so it shapes locally with the same pure helpers as before. Both end up as
 // `[name, ids][]`, and rows are read through the hydration cache either way.
-import type { LibraryQuery } from "$lib/api";
-import { FAV_BUCKET, filterTracks, groupTracks, sortFlatTracks } from "$lib/library";
-import { library } from "$lib/library.svelte";
-import { manifestIndex } from "$lib/manifest.svelte";
-import { STANDALONE } from "$lib/standalone";
-import { queryFromView, view } from "$lib/view.svelte";
+import type { LibraryQuery } from "#lib/api.ts";
+import { library } from "#lib/library.svelte.ts";
+import { FAV_BUCKET, filterTracks, groupTracks, sortFlatTracks } from "#lib/library.ts";
+import { manifestIndex } from "#lib/manifest.svelte.ts";
+import { STANDALONE } from "#lib/standalone.ts";
+import { queryFromView, view } from "#lib/view.svelte.ts";
 
 /** Bucket name → the ordered ids it renders. */
 export type Bucket = [string, number[]];

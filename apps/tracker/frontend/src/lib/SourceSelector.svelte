@@ -10,9 +10,9 @@
   //
   // Hidden entirely when only one root is configured — a "Mods / All" pair with
   // nothing else in the library is noise. It appears when HVSC is mounted.
-  import { type HvscState } from "$lib/api";
-  import { library, reindexRoot } from "$lib/library.svelte";
-  import { setCollection, view } from "$lib/view.svelte";
+  import { type HvscState } from "#lib/api.ts";
+  import { library, reindexRoot } from "#lib/library.svelte.ts";
+  import { setCollection, view } from "#lib/view.svelte.ts";
 
   let { onToast }: { onToast?: (msg: string, kind?: "ok" | "err") => void } = $props();
 

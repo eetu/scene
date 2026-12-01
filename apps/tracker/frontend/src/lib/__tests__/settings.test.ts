@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 
-import { setPatternMode, settings } from "$lib/settings.svelte";
+import { setPatternMode, settings } from "#lib/settings.svelte.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 

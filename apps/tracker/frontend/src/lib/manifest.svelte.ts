@@ -7,9 +7,9 @@
 // `manifestStore.data`, so a reload re-groups the list. In the backend-less
 // Pages build the fetch returns an empty manifest, so facets fall back to
 // path-derived group/artist.
-import { browser } from "$app/environment";
-import { api, type Manifest } from "$lib/api";
-import { buildIndex, EMPTY_INDEX, type ManifestIndex } from "$lib/manifest";
+import { api, type Manifest } from "#lib/api.ts";
+import { buildIndex, EMPTY_INDEX, type ManifestIndex } from "#lib/manifest.ts";
+import { browser } from "$app/env";
 
 export const manifestStore = $state({
   data: null as Manifest | null,

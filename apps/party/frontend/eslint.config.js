@@ -1,11 +1,11 @@
 import svelte from "@anarkisti/eslint-config/svelte";
 
-import svelteConfig from "./svelte.config.js";
+import kit from "./kit.config.js";
 
 // Shared house preset (node base + eslint-plugin-svelte + TS parser wiring).
 // See coding-style:svelte / the eslint-config repo.
 export default [
-  ...svelte(svelteConfig),
+  ...svelte(kit),
   {
     rules: {
       // This app serves at a host root (no SvelteKit base path) and links to

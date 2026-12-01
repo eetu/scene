@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { createActor, fromPromise, waitFor } from "xstate";
 
-import { scanMachine } from "$lib/scan-machine";
+import { scanMachine } from "#lib/scan-machine.ts";
 
 type Actors = {
   checkStatus?: () => Promise<boolean>;

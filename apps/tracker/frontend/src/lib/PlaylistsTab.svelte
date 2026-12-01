@@ -21,8 +21,8 @@
     type PlaylistDetail,
     type PlaylistItem,
     type Track,
-  } from "$lib/api";
-  import { STANDALONE } from "$lib/standalone";
+  } from "#lib/api.ts";
+  import { STANDALONE } from "#lib/standalone.ts";
 
   type Props = {
     playlists: Playlist[];

@@ -2,8 +2,8 @@
   // Add-to-playlist chooser. Owns its own add flow (the api calls + the new-name
   // field + busy state); the parent just supplies the track + playlists and
   // reacts to onAdded/onError (refresh + toast). Uses the shared Modal.
-  import { api, type Playlist, type Track } from "$lib/api";
-  import Modal from "$lib/Modal.svelte";
+  import { api, type Playlist, type Track } from "#lib/api.ts";
+  import Modal from "#lib/Modal.svelte";
 
   let {
     track,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { createActor, fromPromise, waitFor } from "xstate";
 
-import { enrichMachine } from "$lib/enrich-machine";
+import { enrichMachine } from "#lib/enrich-machine.ts";
 
 function makeActor(run: () => Promise<void> = () => Promise.resolve()) {
   return createActor(enrichMachine.provide({ actors: { run: fromPromise(run) } }));

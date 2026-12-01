@@ -59,14 +59,14 @@
     VuMeters,
   } from "@scene/player";
 
-  import { api, type Track } from "$lib/api";
-  import { isSid } from "$lib/library";
-  import { library, toggleFavorite } from "$lib/library.svelte";
-  import PatternViewScroll from "$lib/PatternViewScroll.svelte";
-  import { pv, VIZ, type VizMode } from "$lib/player-view.svelte";
-  import { settings } from "$lib/settings.svelte";
-  import { patch, peek } from "$lib/tracks.svelte";
-  import { buildShareUrl } from "$lib/url-state";
+  import { api, type Track } from "#lib/api.ts";
+  import { library, toggleFavorite } from "#lib/library.svelte.ts";
+  import { isSid } from "#lib/library.ts";
+  import PatternViewScroll from "#lib/PatternViewScroll.svelte";
+  import { pv, VIZ, type VizMode } from "#lib/player-view.svelte.ts";
+  import { settings } from "#lib/settings.svelte.ts";
+  import { patch, peek } from "#lib/tracks.svelte.ts";
+  import { buildShareUrl } from "#lib/url-state.ts";
 
   // Every visualiser taking the uniform `active` prop; BoingBall (the `ball`
   // fallback) has its own energy/live/react contract and stays a literal branch.

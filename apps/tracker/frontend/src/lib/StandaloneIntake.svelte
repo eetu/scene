@@ -4,10 +4,10 @@
   // build; adds dropped/picked modules (and zips) to the browser-local library.
   import { FolderOpen, MousePointerClick, Music } from "@lucide/svelte";
 
-  import { library } from "$lib/library.svelte";
-  import { ACCEPT } from "$lib/standalone";
-  import { registerFiles, registerFolder } from "$lib/standalone/intake";
-  import { addFiles, addFsEntries } from "$lib/standalone/store.svelte";
+  import { library } from "#lib/library.svelte.ts";
+  import { ACCEPT } from "#lib/standalone.ts";
+  import { registerFiles, registerFolder } from "#lib/standalone/intake.ts";
+  import { addFiles, addFsEntries } from "#lib/standalone/store.svelte.ts";
 
   let { onToast }: { onToast: (msg: string, kind?: "ok" | "err") => void } = $props();
 

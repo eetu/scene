@@ -4,7 +4,7 @@
 // so tests run without fetch / the worklet / the network.
 import type { ParsedMeta } from "@scene/player";
 
-import type { MetaIn, Track } from "$lib/api";
+import type { MetaIn, Track } from "#lib/api.ts";
 
 export type EnrichDeps = {
   fetchBytes: (hash: string) => Promise<ArrayBuffer>;

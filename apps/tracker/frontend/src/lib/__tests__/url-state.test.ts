@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { buildShareUrl, parsePos } from "$lib/url-state";
+import { buildShareUrl, parsePos } from "#lib/url-state.ts";
 
 describe("parsePos", () => {
   test("parses whole seconds", () => {

@@ -4,8 +4,8 @@
 // prefs); only the tab is persisted.
 import { readPref, writePref } from "@scene/player";
 
-import type { LibraryQuery } from "$lib/api";
-import type { GroupKey, GroupSort, TrackSort } from "$lib/library";
+import type { LibraryQuery } from "#lib/api.ts";
+import type { GroupKey, GroupSort, TrackSort } from "#lib/library.ts";
 
 export type Tab = "library" | "favourites" | "playlists";
 
