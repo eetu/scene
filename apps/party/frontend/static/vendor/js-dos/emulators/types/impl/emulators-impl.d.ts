@@ -9,6 +9,7 @@ declare class EmulatorsImpl implements Emulators {
     wdosboxJs: string;
     wdosboxxJs: string;
     wdosboxxJsJspi: string;
+    wdosboxxJsDebug: string;
     private wasmModulesPromise?;
     bundle(): Promise<DosBundle>;
     bundleConfig(bundle: InitBundleEntry): Promise<DosConfig | null>;
@@ -18,8 +19,10 @@ declare class EmulatorsImpl implements Emulators {
     dosboxWorker(init: InitFs, options?: BackendOptions): Promise<CommandInterface>;
     dosboxXNode(init: InitFs, options?: BackendOptions): Promise<CommandInterface>;
     dosboxXDirect(init: InitFs, options?: BackendOptions): Promise<CommandInterface>;
+    dosboxXJspiDirect(init: InitFs, options?: BackendOptions): Promise<CommandInterface>;
     dosboxXWorker(init: InitFs, options?: BackendOptions): Promise<CommandInterface>;
     dosboxXJspiWorker(init: InitFs, options?: BackendOptions): Promise<CommandInterface>;
+    dosboxXDebugWorker(init: InitFs, options?: BackendOptions): Promise<CommandInterface>;
     backend(init: InitFs, transportLayer: TransportLayer, options?: BackendOptions): Promise<CommandInterface>;
     wasmModules(): Promise<IWasmModules>;
     dosDirect(init: InitFs): Promise<CommandInterface>;

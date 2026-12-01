@@ -15,6 +15,8 @@ export interface BackendOptions {
     canvas?: OffscreenCanvas;
     audioWorklet?: boolean;
     sockdrivePreload?: "all" | "default" | "none";
+    sockdriveOpfsRoot?: string;
+    mcpServerPort?: number;
     net?: Net;
 }
 export type InitBundleEntry = Uint8Array;
@@ -37,8 +39,10 @@ export interface Emulators {
     dosboxWorker: (init: InitFs, options?: BackendOptions) => Promise<CommandInterface>;
     dosboxXNode: (init: InitFs, options?: BackendOptions) => Promise<CommandInterface>;
     dosboxXDirect: (init: InitFs, options?: BackendOptions) => Promise<CommandInterface>;
+    dosboxXJspiDirect: (init: InitFs, options?: BackendOptions) => Promise<CommandInterface>;
     dosboxXWorker: (init: InitFs, options?: BackendOptions) => Promise<CommandInterface>;
     dosboxXJspiWorker: (init: InitFs, options?: BackendOptions) => Promise<CommandInterface>;
+    dosboxXDebugWorker: (init: InitFs, options?: BackendOptions) => Promise<CommandInterface>;
     backend: (init: InitFs, transportLayer: TransportLayer, options?: BackendOptions) => Promise<CommandInterface>;
 }
 export interface CommandInterface {

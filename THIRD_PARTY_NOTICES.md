@@ -19,7 +19,7 @@ does not place this project's own code under the GPL.)
 
 ### js-dos / DOSBox — GPL-2.0-or-later
 
-- js-dos v8 · `apps/party/frontend/static/vendor/js-dos/`
+- js-dos 8.5.4 · `apps/party/frontend/static/vendor/js-dos/`
 - Source: <https://github.com/caiiiycuk/js-dos> (wraps DOSBox,
   <https://www.dosbox.com/>); vendored unmodified.
 - Bundles two emulator cores, both GPL-2.0-or-later:
