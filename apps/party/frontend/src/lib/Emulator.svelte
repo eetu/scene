@@ -344,9 +344,9 @@
       <div class="snack-text">
         <b>Sound card?</b> Pick <b>Gravis&nbsp;UltraSound</b> — Port&nbsp;240 · IRQ&nbsp;5 ·
         DMA&nbsp;3.
-        <span class="snack-sub"
-          >Sound&nbsp;Blaster&nbsp;16 also set: 220 · IRQ&nbsp;7 · DMA&nbsp;1/5</span
-        >
+        <span class="snack-sub">
+          Sound&nbsp;Blaster&nbsp;16 also set: 220 · IRQ&nbsp;7 · DMA&nbsp;1/5
+        </span>
       </div>
       <button class="snack-x" onclick={() => (showSound = false)} aria-label="Dismiss hint">
         <X size={14} />

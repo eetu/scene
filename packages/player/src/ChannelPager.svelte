@@ -22,18 +22,18 @@
 {#if leftEdgeW > 0}
   <div class="edge left" style:left="0px" style:width="{leftEdgeW}px">
     {#if canLeft}
-      <button class="chev" aria-label="previous channels" onclick={() => onPage(-1)}
-        ><span>‹</span></button
-      >
+      <button class="chev" aria-label="previous channels" onclick={() => onPage(-1)}>
+        <span>‹</span>
+      </button>
     {/if}
   </div>
 {/if}
 {#if rightEdgeW > 0}
   <div class="edge right" style:width="{rightEdgeW}px">
     {#if canRight}
-      <button class="chev" aria-label="next channels" onclick={() => onPage(1)}
-        ><span>›</span></button
-      >
+      <button class="chev" aria-label="next channels" onclick={() => onPage(1)}>
+        <span>›</span>
+      </button>
     {/if}
   </div>
 {/if}

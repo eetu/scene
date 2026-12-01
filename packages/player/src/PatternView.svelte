@@ -127,15 +127,19 @@
           class:on={playback.channelMutes[i]}
           aria-pressed={playback.channelMutes[i]}
           title="mute channel {i + 1}"
-          onclick={() => toggleChannelMute(i)}>M</button
+          onclick={() => toggleChannelMute(i)}
         >
+          M
+        </button>
         <button
           class="ms s"
           class:on={isChannelSolo(i)}
           aria-pressed={isChannelSolo(i)}
           title="solo channel {i + 1}"
-          onclick={() => soloChannel(i)}>S</button
+          onclick={() => soloChannel(i)}
         >
+          S
+        </button>
       </span>
     </span>
     {#if playback.editing}<ChannelScope ch={i} h={14} />{/if}
@@ -153,8 +157,10 @@
             class:cursor={r === playback.cursorRow &&
               c === playback.cursorCh &&
               f === playback.cursorField}
-            data-field={f}>{cellFieldText(ec, f)}</span
+            data-field={f}
           >
+            {cellFieldText(ec, f)}
+          </span>
         {/each}
       {/if}
     </span>
@@ -164,8 +170,10 @@
       class:cursor={r === playback.cursorRow && c === playback.cursorCh}
       class:muted={playback.channelMutes[c]}
       style:width="{w}px"
-      data-c={c}>{pattern?.rows[r]?.[c] ?? ""}</span
+      data-c={c}
     >
+      {pattern?.rows[r]?.[c] ?? ""}
+    </span>
   {/if}
 {/snippet}
 

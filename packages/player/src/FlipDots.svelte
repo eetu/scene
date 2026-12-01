@@ -157,9 +157,9 @@
          with nothing to press. Not a fifth permanent mode — a face nothing can select on
          every other tune is a dead button. -->
     {#if reelFound}
-      <button class:on={reelShowing} onclick={() => reels.restore()} aria-pressed={reelShowing}
-        >film</button
-      >
+      <button class:on={reelShowing} onclick={() => reels.restore()} aria-pressed={reelShowing}>
+        film
+      </button>
     {/if}
     {#each FLIP_MODES as m (m.id)}
       <button
@@ -168,8 +168,10 @@
           reels.dismiss();
           setFlipMode(m.id);
         }}
-        aria-pressed={flip.mode === m.id}>{m.label}</button
+        aria-pressed={flip.mode === m.id}
       >
+        {m.label}
+      </button>
     {/each}
   </div>
 </div>

@@ -416,8 +416,10 @@
       <button
         class:on={boardView.mode === m.id}
         onclick={() => setBoardMode(m.id)}
-        aria-pressed={boardView.mode === m.id}>{m.label}</button
+        aria-pressed={boardView.mode === m.id}
       >
+        {m.label}
+      </button>
     {/each}
   </div>
   {#if pageable}

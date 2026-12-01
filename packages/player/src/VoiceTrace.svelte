@@ -252,9 +252,9 @@
           <i class:lit={chip.bandPass}>BP</i>
           <i class:lit={chip.highPass}>HP</i>
         </span>
-        <span class="bar" title="cutoff {chip.cutoff}"
-          ><b style:width={pct(chip.cutoff, 2047)}></b></span
-        >
+        <span class="bar" title="cutoff {chip.cutoff}">
+          <b style:width={pct(chip.cutoff, 2047)}></b>
+        </span>
         <span class="res" title="resonance {chip.resonance}">Q{chip.resonance}</span>
         <span class="lbl">vol</span>
         <span class="bar vol" title="master volume {chip.volume}">
@@ -338,14 +338,14 @@
         <span class="wf" class:chg={cell.waveChanged}>{cell.wave}</span>
       {/if}
       {#if d === "full" || d === "mid"}
-        <span class="adsr" class:chg={cell.adsrChanged}
-          >{cell.adsrChanged ? cell.adsr : DOT.repeat(4)}</span
-        >
+        <span class="adsr" class:chg={cell.adsrChanged}>
+          {cell.adsrChanged ? cell.adsr : DOT.repeat(4)}
+        </span>
       {/if}
       {#if d === "full"}
-        <span class="pw" class:chg={cell.pulseChanged}
-          >{cell.pulseChanged ? cell.pulse : DOT.repeat(3)}</span
-        >
+        <span class="pw" class:chg={cell.pulseChanged}>
+          {cell.pulseChanged ? cell.pulse : DOT.repeat(3)}
+        </span>
       {/if}
     {/if}
   </span>

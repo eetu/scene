@@ -310,19 +310,19 @@
                 title="play — {it.path ?? ''}"
                 onclick={() => playItem(it)}
               >
-                <span class="nm"
-                  ><span class="song">{song(it)}</span>{#if sub(it)}<span class="sub"
-                      >&nbsp;{sub(it)}</span
-                    >{/if}</span
-                >
+                <span class="nm">
+                  <span class="song">{song(it)}</span>{#if sub(it)}<span class="sub">
+                      &nbsp;{sub(it)}
+                    </span>{/if}
+                </span>
               </button>
             {:else}
               <span class="it-name" title={it.md5 ?? ""}>
-                <span class="nm"
-                  ><span class="song">{song(it)}</span>{#if sub(it)}<span class="sub"
-                      >&nbsp;{sub(it)}</span
-                    >{/if}<span class="pending">&nbsp;(missing)</span></span
-                >
+                <span class="nm">
+                  <span class="song">{song(it)}</span>{#if sub(it)}<span class="sub">
+                      &nbsp;{sub(it)}
+                    </span>{/if}<span class="pending">&nbsp;(missing)</span>
+                </span>
               </span>
             {/if}
             <span class="dur">{it.duration ? fmtTime(it.duration) : ""}</span>

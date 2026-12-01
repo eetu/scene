@@ -154,9 +154,9 @@
     &amp; groups, mirrored from
     <a href="https://scene.org" target="_blank" rel="noreferrer">scene.org</a>. Not affiliated with
     scene.org or the parties' organizers. Source &amp; removal requests:
-    <a href="https://github.com/eetu/scene/issues" target="_blank" rel="noreferrer"
-      >github.com/eetu/scene/issues</a
-    >.
+    <a href="https://github.com/eetu/scene/issues" target="_blank" rel="noreferrer">
+      github.com/eetu/scene/issues
+    </a>.
   </footer>
 </div>
 

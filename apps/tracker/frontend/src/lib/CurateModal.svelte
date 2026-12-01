@@ -179,8 +179,9 @@
   {#if track.md5}
     <section>
       <div class="sec">credits</div>
-      <label>for group <input bind:value={dForGroup} placeholder="released for (optional)" /></label
-      >
+      <label>
+        for group <input bind:value={dForGroup} placeholder="released for (optional)" />
+      </label>
       <div class="two">
         <label>with <input bind:value={dWith} placeholder="co-authors, comma-sep" /></label>
         <label>year <input bind:value={dYear} placeholder="1993" inputmode="numeric" /></label>
