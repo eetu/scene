@@ -309,11 +309,15 @@ fn free_port() -> anyhow::Result<u16> {
     Ok(l.local_addr()?.port())
 }
 
+/// The backend `cargo build -p tracker-backend` left in the profile directory.
+/// The test executable sits somewhere below it — `deps/`, or since Cargo 1.100
+/// `build/<pkg>/<hash>/out/` — so walk up until it turns up.
 fn bin_path() -> PathBuf {
-    let mut p = std::env::current_exe().expect("current_exe");
-    p.pop();
-    if p.ends_with("deps") {
-        p.pop();
-    }
-    p.join("tracker-backend")
+    let exe = std::env::current_exe().expect("current_exe");
+    let name = format!("tracker-backend{}", std::env::consts::EXE_SUFFIX);
+    exe.ancestors()
+        .skip(1)
+        .map(|dir| dir.join(&name))
+        .find(|p| p.is_file())
+        .unwrap_or_else(|| panic!("{name} not found above {}", exe.display()))
 }
