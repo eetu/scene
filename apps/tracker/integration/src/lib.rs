@@ -164,7 +164,21 @@ impl Stack {
         if !up {
             anyhow::bail!("backend never came up: {last_err}");
         }
+        stack.await_boot_scan().await;
         Ok(stack)
+    }
+
+    /// The backend scans an empty index at boot, and a rescan requested while
+    /// that runs is refused with 409. Polling `scanning` can't tell "not started
+    /// yet" from "done", so wait for the outcome the boot scan publishes.
+    async fn await_boot_scan(&self) {
+        for _ in 0..600 {
+            if !self.get_json("/status").await["last_scan"].is_null() {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        panic!("boot scan did not finish within 30s");
     }
 
     pub async fn get(&self, route: &str) -> reqwest::Response {
