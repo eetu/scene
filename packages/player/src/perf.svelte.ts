@@ -23,7 +23,7 @@ export const perf = $state({
 });
 
 // Honour prefers-reduced-motion (browser only; @scene/player is app-agnostic, so
-// no `$app/environment` — guard on window).
+// no `$app/env` — guard on window).
 if (typeof window !== "undefined" && window.matchMedia) {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
   perf.reduced = mq.matches;

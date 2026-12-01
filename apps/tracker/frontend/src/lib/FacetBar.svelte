@@ -3,9 +3,9 @@
   // view store (group-by / sorts / facet filters) + the derived view (facet
   // options, server-supplied) and the library store (scanning, to disable).
   // Grouping/filter logic lives server-side now; this is just the controls.
-  import { library } from "$lib/library.svelte";
-  import { lib } from "$lib/library-view.svelte";
-  import { bucketNoun, controlsActive, resetControls, saveView, view } from "$lib/view.svelte";
+  import { library } from "#lib/library.svelte.ts";
+  import { lib } from "#lib/library-view.svelte.ts";
+  import { bucketNoun, controlsActive, resetControls, saveView, view } from "#lib/view.svelte.ts";
 
   // Facet options come from the shaped library: with a backend the browser never
   // sees the whole index, so it can't enumerate the formats itself. Scoped to

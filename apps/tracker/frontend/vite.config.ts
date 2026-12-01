@@ -7,6 +7,8 @@ import { playwright } from "@vitest/browser-playwright";
 import { qrcode } from "vite-plugin-qrcode";
 import { defineConfig } from "vitest/config";
 
+import kit from "./kit.config.js";
+
 // The monorepo root. Shared code lives in packages/*, outside this app.
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -24,7 +26,7 @@ const sprites = process.env.VITEST
   : [dab({ sprites: `${REPO_ROOT}packages/player/src/sprites` })];
 
 export default defineConfig({
-  plugins: [sveltekit(), ...sprites, ...(exposeHost ? [basicSsl(), qrcode()] : [])],
+  plugins: [sveltekit(kit), ...sprites, ...(exposeHost ? [basicSsl(), qrcode()] : [])],
   server: {
     ...(exposeHost ? { host: true } : {}),
     // Let the dev server read packages/* — @scene/player lives outside this

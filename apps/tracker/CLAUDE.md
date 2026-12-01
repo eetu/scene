@@ -110,7 +110,7 @@ Rust(axum) + SvelteKit, halo-design; layout in the monorepo root CLAUDE.md.
   SvelteKit's inline bootstrap script at boot (no `'unsafe-inline'`).
 - **The library index lives server-side.** The SPA no longer holds every
   track: it fetches a shaped, ordered **id stream** (`/api/library/ids`) and
-  hydrates visible windows through `$lib/tracks.svelte` (a `SvelteMap` cache
+  hydrates visible windows through `#lib/tracks.svelte.ts` (a `SvelteMap` cache
   keyed by `files.id`, filled by `/api/tracks/batch` from the virtualizer's
   scroll effect). Rows can exist before their data arrives — a fixed-height
   skeleton keeps offsets exact. The **queue is refs, not tracks**:
@@ -119,7 +119,7 @@ Rust(axum) + SvelteKit, halo-design; layout in the monorepo root CLAUDE.md.
   shuffle still permutes *indices* — reproducibility, prev-history and
   reload-survival untouched. Party keeps the in-memory `playInOrder(list,
   track)` form; one code path. The backend-less (Pages) build shapes in the
-  browser with the same pure helpers (`$lib/library`) and seeds the same
+  browser with the same pure helpers (`#lib/library.ts`) and seeds the same
   cache. Anything that used to scan `library.tracks` asks the backend instead;
   with a backend that array is empty by design.
 - **Type sharing is manual**: `frontend/src/lib/api.ts` mirrors

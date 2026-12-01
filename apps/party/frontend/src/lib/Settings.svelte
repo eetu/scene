@@ -10,7 +10,7 @@
   import { Monitor, Moon, RefreshCw, Settings as Gear, Sun } from "@lucide/svelte";
   import { setTheme, theme, trapFocus } from "@scene/design";
 
-  import { api, type StatusResponse } from "$lib/api";
+  import { api, type StatusResponse } from "#lib/api.ts";
 
   let { onRescanned }: { onRescanned?: () => void } = $props();
 

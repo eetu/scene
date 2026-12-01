@@ -11,8 +11,9 @@
   import { tick, untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
 
-  import AlphabetRail from "$lib/AlphabetRail.svelte";
-  import type { Playlist, Track } from "$lib/api";
+  import AlphabetRail from "#lib/AlphabetRail.svelte";
+  import type { Playlist, Track } from "#lib/api.ts";
+  import { library, rescanLibrary, toggleFavorite } from "#lib/library.svelte.ts";
   import {
     buildRows,
     favSubLabel,
@@ -25,15 +26,14 @@
     NO_ALBUM_LABEL,
     rowKey,
     subLabel,
-  } from "$lib/library";
-  import { library, rescanLibrary, toggleFavorite } from "$lib/library.svelte";
-  import { lib } from "$lib/library-view.svelte";
-  import { manifestIndex } from "$lib/manifest.svelte";
-  import PlaylistsTab from "$lib/PlaylistsTab.svelte";
-  import { STANDALONE } from "$lib/standalone";
-  import { remove as removeLocal } from "$lib/standalone/store.svelte";
-  import { hydrate, peek } from "$lib/tracks.svelte";
-  import { view } from "$lib/view.svelte";
+  } from "#lib/library.ts";
+  import { lib } from "#lib/library-view.svelte.ts";
+  import { manifestIndex } from "#lib/manifest.svelte.ts";
+  import PlaylistsTab from "#lib/PlaylistsTab.svelte";
+  import { STANDALONE } from "#lib/standalone.ts";
+  import { remove as removeLocal } from "#lib/standalone/store.svelte.ts";
+  import { hydrate, peek } from "#lib/tracks.svelte.ts";
+  import { view } from "#lib/view.svelte.ts";
 
   let {
     active,
@@ -87,7 +87,7 @@
 
   // Flatten the grouped tree into one row stream (a header row per group, plus
   // the track rows of open groups) and virtualize it with TanStack Virtual, so
-  // thousands of <li> never hit the DOM at once. (buildRows/rowKey in $lib/library.)
+  // thousands of <li> never hit the DOM at once. (buildRows/rowKey in #lib/library.)
   // Favourites: a flat, deduped song list (no headers). Everywhere else: the
   // grouped header+track stream. (lib.flatTracks is the single favourites bucket
   // flattened when favView, so it's already deduped + track-sorted.)
@@ -202,7 +202,7 @@
   // letter — click a letter, or drag along it (a scrubber, handy on touch). Only
   // meaningful when the buckets are actually in A-Z order (groupSort "name") and
   // there are enough of them to be worth the reach.
-  // letter -> row index of its first group header (letterRowMap in $lib/library).
+  // letter -> row index of its first group header (letterRowMap in #lib/library).
   const letterRows = $derived(letterRowMap(rows));
   const showRail = $derived(lib.listView && view.groupSort === "name" && lib.groups.length > 12);
   const railItems = $derived.by(() => {

@@ -8,9 +8,9 @@
   import { playback, playInOrder, transportToggle } from "@scene/player";
   import { onMount } from "svelte";
 
-  import { api, type DupeFile, type DupesReport } from "$lib/api";
-  import { removeTrackLocal } from "$lib/library.svelte";
-  import Modal from "$lib/Modal.svelte";
+  import { api, type DupeFile, type DupesReport } from "#lib/api.ts";
+  import { removeTrackLocal } from "#lib/library.svelte.ts";
+  import Modal from "#lib/Modal.svelte";
 
   let {
     onClose,

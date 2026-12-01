@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import type { Manifest, Track } from "$lib/api";
+import type { Manifest, Track } from "#lib/api.ts";
 import {
   buildRows,
   favSubLabel,
@@ -17,8 +17,8 @@ import {
   sortFlatTracks,
   subLabel,
   tuneLabel,
-} from "$lib/library";
-import { buildIndex } from "$lib/manifest";
+} from "#lib/library.ts";
+import { buildIndex } from "#lib/manifest.ts";
 
 /** A Track with sensible defaults; override the fields a test cares about. */
 function track(p: Partial<Track>): Track {

@@ -1,8 +1,8 @@
 import type { ParsedMeta } from "@scene/player";
 import { describe, expect, test, vi } from "vitest";
 
-import type { MetaIn, Track } from "$lib/api";
-import { enrichTracks, toMeta } from "$lib/enrich";
+import type { MetaIn, Track } from "#lib/api.ts";
+import { enrichTracks, toMeta } from "#lib/enrich.ts";
 
 function track(hash: string): Track {
   return {

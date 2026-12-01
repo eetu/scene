@@ -1,7 +1,7 @@
 <script lang="ts">
   import "@fontsource-variable/inter";
   import "@scene/design/halo.css";
-  import "$lib/player-host"; // register the @scene/player host once, before playback
+  import "#lib/player-host.ts"; // register the @scene/player host once, before playback
 
   import { theme } from "@scene/design";
   import type { Snippet } from "svelte";

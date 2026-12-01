@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { api, ApiError, fileUrl, itemToTrack, type PlaylistItem } from "$lib/api";
+import { api, ApiError, fileUrl, itemToTrack, type PlaylistItem } from "#lib/api.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();

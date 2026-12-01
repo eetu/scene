@@ -11,9 +11,9 @@
 // whole map on each window that lands.
 import { SvelteMap } from "svelte/reactivity";
 
-import { api, type Track } from "$lib/api";
-import { STANDALONE } from "$lib/standalone";
-import * as standalone from "$lib/standalone/store.svelte";
+import { api, type Track } from "#lib/api.ts";
+import { STANDALONE } from "#lib/standalone.ts";
+import * as standalone from "#lib/standalone/store.svelte.ts";
 
 const cache = new SvelteMap<number, Track>();
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Settings overlay. Everything it shows is shared rune state read directly — no
-  // props beyond onClose: theme (@scene/design), patternMode ($lib/settings), and
-  // the library scan/enrich state + actions ($lib/library.svelte).
+  // props beyond onClose: theme (@scene/design), patternMode (#lib/settings), and
+  // the library scan/enrich state + actions (#lib/library.svelte).
   import {
     Copy,
     FolderPlus,
@@ -20,12 +20,12 @@
     library,
     rescanLibrary,
     unEnriched,
-  } from "$lib/library.svelte";
-  import Modal from "$lib/Modal.svelte";
-  import { setFrameRate, setPatternMode, setScope, settings } from "$lib/settings.svelte";
-  import { STANDALONE } from "$lib/standalone";
-  import { pickFiles, pickFolder } from "$lib/standalone/intake";
-  import { clearAll } from "$lib/standalone/store.svelte";
+  } from "#lib/library.svelte.ts";
+  import Modal from "#lib/Modal.svelte";
+  import { setFrameRate, setPatternMode, setScope, settings } from "#lib/settings.svelte.ts";
+  import { STANDALONE } from "#lib/standalone.ts";
+  import { pickFiles, pickFolder } from "#lib/standalone/intake.ts";
+  import { clearAll } from "#lib/standalone/store.svelte.ts";
 
   let { onClose, onDupes }: { onClose: () => void; onDupes: () => void } = $props();
 

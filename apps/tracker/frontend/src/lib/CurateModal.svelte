@@ -4,9 +4,9 @@
   // credits (for-group / co-authors / year), and its album membership. Rename
   // hits /api/rename (moves the file); the rest write library.json via the
   // curation API, then the manifest store re-fetches so the library re-groups.
-  import { api, type Track } from "$lib/api";
-  import { manifestIndex, manifestStore, reloadManifest } from "$lib/manifest.svelte";
-  import Modal from "$lib/Modal.svelte";
+  import { api, type Track } from "#lib/api.ts";
+  import { manifestIndex, manifestStore, reloadManifest } from "#lib/manifest.svelte.ts";
+  import Modal from "#lib/Modal.svelte";
 
   let {
     track,

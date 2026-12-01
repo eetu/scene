@@ -4,7 +4,7 @@
 // rescanning / error); the injected actors here hit the api and fill this store,
 // and the subscription mirrors the phase onto `loading` / `scanning` for the UI.
 // Import `library` anywhere (no prop-drilling); the pure grouping/filter helpers
-// live separately in $lib/library.
+// live separately in #lib/library.
 //
 // The backend-less GitHub Pages build (STANDALONE) has no scan/enrich machines:
 // the library is the browser-local store (bytes in IndexedDB, catalog in
@@ -12,7 +12,6 @@
 import { parseModule } from "@scene/player";
 import { type Actor, createActor, fromPromise } from "xstate";
 
-import { browser } from "$app/environment";
 import {
   api,
   fileUrl,
@@ -21,14 +20,15 @@ import {
   type ShapedLibrary,
   type StatusResponse,
   type Track,
-} from "$lib/api";
-import { enrichTracks } from "$lib/enrich";
-import { enrichMachine } from "$lib/enrich-machine";
-import { scanMachine } from "$lib/scan-machine";
-import { STANDALONE } from "$lib/standalone";
-import * as standalone from "$lib/standalone/store.svelte";
-import * as tracks from "$lib/tracks.svelte";
-import { queryFromView } from "$lib/view.svelte";
+} from "#lib/api.ts";
+import { enrichTracks } from "#lib/enrich.ts";
+import { enrichMachine } from "#lib/enrich-machine.ts";
+import { scanMachine } from "#lib/scan-machine.ts";
+import { STANDALONE } from "#lib/standalone.ts";
+import * as standalone from "#lib/standalone/store.svelte.ts";
+import * as tracks from "#lib/tracks.svelte.ts";
+import { queryFromView } from "#lib/view.svelte.ts";
+import { browser } from "$app/env";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));

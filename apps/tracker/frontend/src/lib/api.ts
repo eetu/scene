@@ -6,8 +6,8 @@
 // is swapped for a browser-local implementation — see the branch at the bottom.
 import type { TrackNote } from "@scene/player";
 
-import { STANDALONE } from "$lib/standalone";
-import * as local from "$lib/standalone/store.svelte";
+import { STANDALONE } from "#lib/standalone.ts";
+import * as local from "#lib/standalone/store.svelte.ts";
 
 /** One library entry. Path-derived fields are always present; the rest come
  *  from the metadata cache and are null until enrichment fills them. `md5` is

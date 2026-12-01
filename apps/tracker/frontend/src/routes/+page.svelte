@@ -15,29 +15,29 @@
   } from "@scene/player";
   import { onMount, tick, untrack } from "svelte";
 
+  import AddToPlaylist from "#lib/AddToPlaylist.svelte";
+  import { api, type Playlist, type Track } from "#lib/api.ts";
+  import CurateModal from "#lib/CurateModal.svelte";
+  import DupesPanel from "#lib/DupesPanel.svelte";
+  import FacetBar from "#lib/FacetBar.svelte";
+  import { library, reshapeIfChanged } from "#lib/library.svelte.ts";
+  import { lib } from "#lib/library-view.svelte.ts";
+  import LibraryList from "#lib/LibraryList.svelte";
+  import Modal from "#lib/Modal.svelte";
+  import { pv } from "#lib/player-view.svelte.ts";
+  import PlayerView from "#lib/PlayerView.svelte";
+  import { settings } from "#lib/settings.svelte.ts";
+  import SettingsPanel from "#lib/SettingsPanel.svelte";
+  import SourceSelector from "#lib/SourceSelector.svelte";
+  import { STANDALONE } from "#lib/standalone.ts";
+  import { pickFiles } from "#lib/standalone/intake.ts";
+  import StandaloneIntake from "#lib/StandaloneIntake.svelte";
+  import Toasts from "#lib/Toasts.svelte";
+  import { put } from "#lib/tracks.svelte.ts";
+  import { parsePos } from "#lib/url-state.ts";
+  import { bucketNoun, controlsActive, setTab, view } from "#lib/view.svelte.ts";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import AddToPlaylist from "$lib/AddToPlaylist.svelte";
-  import { api, type Playlist, type Track } from "$lib/api";
-  import CurateModal from "$lib/CurateModal.svelte";
-  import DupesPanel from "$lib/DupesPanel.svelte";
-  import FacetBar from "$lib/FacetBar.svelte";
-  import { library, reshapeIfChanged } from "$lib/library.svelte";
-  import { lib } from "$lib/library-view.svelte";
-  import LibraryList from "$lib/LibraryList.svelte";
-  import Modal from "$lib/Modal.svelte";
-  import { pv } from "$lib/player-view.svelte";
-  import PlayerView from "$lib/PlayerView.svelte";
-  import { settings } from "$lib/settings.svelte";
-  import SettingsPanel from "$lib/SettingsPanel.svelte";
-  import SourceSelector from "$lib/SourceSelector.svelte";
-  import { STANDALONE } from "$lib/standalone";
-  import { pickFiles } from "$lib/standalone/intake";
-  import StandaloneIntake from "$lib/StandaloneIntake.svelte";
-  import Toasts from "$lib/Toasts.svelte";
-  import { put } from "$lib/tracks.svelte";
-  import { parsePos } from "$lib/url-state";
-  import { bucketNoun, controlsActive, setTab, view } from "$lib/view.svelte";
 
   // View/filter state (tab, group-by, sorts, facets, query) lives in the shared
   // view store; the derived grouped list (filtered/groups/flatTracks + favView/
@@ -61,7 +61,7 @@
 
   // Pattern view style ('locked' centerline vs 'scroll'), persisted, set in
   // Settings, read by the player view — a shared pref, so it lives in the
-  // settings rune store (see $lib/settings.svelte), not local component state.
+  // settings rune store (see #lib/settings.svelte), not local component state.
   // Legacy tracker editing is keyboard-first (QWERTY note entry, hex fields), so
   // gate edit mode to real pointer+keyboard devices. Touch note entry needs a
   // purpose-built UI (future: the on-screen JamKeyboard feeding cells).
@@ -168,13 +168,13 @@
     if (!urlRestored) return;
     const hash = playback.current?.hash ?? null;
     untrack(() => {
-      const u = new URL(page.url);
+      const u = new URL(page.url.href);
       const tChanged = (u.searchParams.get("t") ?? null) !== hash;
       if (!tChanged && !u.searchParams.has("pos")) return;
       if (hash) u.searchParams.set("t", hash);
       else u.searchParams.delete("t");
       u.searchParams.delete("pos");
-      void goto(u, { replaceState: true, keepFocus: true, noScroll: true });
+      void goto(u, { replace: true, reset: false });
     });
   });
 

@@ -5,6 +5,8 @@ import { type PluginOption } from "vite";
 import { qrcode } from "vite-plugin-qrcode";
 import { defineConfig } from "vitest/config";
 
+import kit from "./kit.config.js";
+
 // Cross-origin isolation in dev (COOP+COEP) so SharedArrayBuffer — hence the
 // threaded emulator cores — is available under `vite dev`, matching the
 // backend's prod headers. `server.headers` alone doesn't cover the
@@ -34,7 +36,7 @@ function crossOriginIsolation(): PluginOption {
 const exposeHost = !!process.env.DEV_HOST;
 
 export default defineConfig({
-  plugins: [crossOriginIsolation(), sveltekit(), ...(exposeHost ? [basicSsl(), qrcode()] : [])],
+  plugins: [crossOriginIsolation(), sveltekit(kit), ...(exposeHost ? [basicSsl(), qrcode()] : [])],
   server: {
     ...(exposeHost ? { host: true } : {}),
     // Dev: proxy the backend so the SPA is same-origin in dev as in prod.

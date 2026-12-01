@@ -17,11 +17,11 @@ import type {
   RenameRequest,
   RenameResult,
   Track,
-} from "$lib/api";
-import { ApiError } from "$lib/api";
-import { toMeta } from "$lib/enrich";
-import { extOf, isModule } from "$lib/standalone";
-import * as idb from "$lib/standalone/idb";
+} from "#lib/api.ts";
+import { ApiError } from "#lib/api.ts";
+import { toMeta } from "#lib/enrich.ts";
+import { extOf, isModule } from "#lib/standalone.ts";
+import * as idb from "#lib/standalone/idb.ts";
 
 const CATALOG_KEY = "tracker.standalone.catalog.v2";
 const PLAYLISTS_KEY = "tracker.standalone.playlists.v1";

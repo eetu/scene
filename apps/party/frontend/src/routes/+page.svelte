@@ -5,10 +5,10 @@
   import { stop as stopPlayback } from "@scene/player";
   import { onMount } from "svelte";
 
-  import { api, assetUrl, fileUrl, type Party, type StatusResponse } from "$lib/api";
-  import { listKeys } from "$lib/listkeys";
-  import PartyBackground from "$lib/PartyBackground.svelte";
-  import Settings from "$lib/Settings.svelte";
+  import { api, assetUrl, fileUrl, type Party, type StatusResponse } from "#lib/api.ts";
+  import { listKeys } from "#lib/listkeys.ts";
+  import PartyBackground from "#lib/PartyBackground.svelte";
+  import Settings from "#lib/Settings.svelte";
 
   let parties = $state<Party[]>([]);
   let status = $state<StatusResponse | null>(null);

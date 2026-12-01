@@ -27,12 +27,12 @@
   } from "@scene/player";
   import { untrack } from "svelte";
 
+  import { api, type Production, type ProductionDetail } from "#lib/api.ts";
+  import FileBrowser from "#lib/FileBrowser.svelte";
+  import { listKeys } from "#lib/listkeys.ts";
+  import Settings from "#lib/Settings.svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { api, type Production, type ProductionDetail } from "$lib/api";
-  import FileBrowser from "$lib/FileBrowser.svelte";
-  import { listKeys } from "$lib/listkeys";
-  import Settings from "$lib/Settings.svelte";
 
   const slug = $derived(page.params.slug ?? "");
   let prods = $state<Production[]>([]);
@@ -50,18 +50,18 @@
   // The URL is the single source of truth for the selection (?p=<prodId>&f=<rel
   // _path>). Reads are reactive off page.url; writes go through goto() (a real
   // same-route navigation that updates page.url reactively — unlike shallow
-  // replaceState). replaceState:true keeps it out of the history stack;
-  // keepFocus/noScroll avoid disturbing the list. Reload + back/forward + share
+  // routing). replace:true keeps it out of the history stack; reset:false keeps
+  // focus and scroll so the list isn't disturbed. Reload + back/forward + share
   // all "just work" because the view derives from the URL.
   const pid = $derived(page.url.searchParams.get("p"));
   const fileParam = $derived(page.url.searchParams.get("f"));
   function nav(updates: Record<string, string | null>) {
-    const u = new URL(page.url);
+    const u = new URL(page.url.href);
     for (const [k, v] of Object.entries(updates)) {
       if (v == null) u.searchParams.delete(k);
       else u.searchParams.set(k, v);
     }
-    void goto(u, { replaceState: true, keepFocus: true, noScroll: true });
+    void goto(u, { replace: true, reset: false });
   }
 
   // Mobile (≤640px): the catalog is a slide-over drawer, auto-closed on

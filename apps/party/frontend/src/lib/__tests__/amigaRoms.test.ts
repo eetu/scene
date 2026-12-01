@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { crc32, KNOWN_ROMS } from "$lib/amigaRoms";
+import { crc32, KNOWN_ROMS } from "#lib/amigaRoms.ts";
 
 const enc = new TextEncoder();
 

@@ -2,7 +2,7 @@
 // __tests__/library.test.ts) and mirrors the backend `Resolved` (manifest.rs).
 // The reactive store that fetches + holds it lives in manifest.svelte.ts; the
 // transforms live here.
-import type { Manifest, ManifestSong } from "$lib/api";
+import type { Manifest, ManifestSong } from "#lib/api.ts";
 
 /** An album as a facet option / bucket: its id plus a display label. */
 export type AlbumRef = { id: string; label: string };

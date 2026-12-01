@@ -3,7 +3,7 @@
 // URL, identical content dedupes, and clearAll empties everything.
 import { describe, expect, it } from "vitest";
 
-import { ApiError } from "$lib/api";
+import { ApiError } from "#lib/api.ts";
 
 import {
   addFiles,
