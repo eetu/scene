@@ -339,20 +339,9 @@ async fn rescan_is_accepted_and_reports_its_outcome_afterwards() {
 #[tokio::test]
 #[ignore]
 async fn the_boot_scan_records_its_outcome_as_well() {
+    // `Stack::start` returns once the boot scan has published its outcome.
     let s = Stack::start().await.unwrap();
-    // Waiting for `scanning` to go false isn't enough here: the boot scan is
-    // spawned, so it may not have *started* when the first poll lands — and
-    // "not scanning, nothing finished yet" is a truthful state, not a bug. Wait
-    // for the outcome itself.
-    let mut last = serde_json::Value::Null;
-    for _ in 0..600 {
-        let st = s.get_json("/status").await;
-        if !st["last_scan"].is_null() {
-            last = st["last_scan"].clone();
-            break;
-        }
-        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-    }
+    let last = s.get_json("/status").await["last_scan"].clone();
     assert_eq!(last["indexed"], 3, "last_scan: {last}");
     assert_eq!(last["root"], "mods");
     assert!(last["error"].is_null());
