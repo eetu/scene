@@ -9,4 +9,6 @@ reqwest = { workspace = true }
 serde_json = { workspace = true }
 tempfile = { workspace = true }
 tokio = { workspace = true }
+
+[dev-dependencies]
 wiremock = "0.6"
