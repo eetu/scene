@@ -139,24 +139,28 @@
                         class:on={playback.channelMutes[i]}
                         aria-pressed={playback.channelMutes[i]}
                         title="mute channel {i + 1}"
-                        onclick={() => toggleChannelMute(i)}>M</button
+                        onclick={() => toggleChannelMute(i)}
                       >
+                        M
+                      </button>
                       <button
                         class="ms s"
                         class:on={isChannelSolo(i)}
                         aria-pressed={isChannelSolo(i)}
                         title="solo channel {i + 1}"
-                        onclick={() => soloChannel(i)}>S</button
+                        onclick={() => soloChannel(i)}
                       >
+                        S
+                      </button>
                     </span>
                   {/if}
                 </span>
                 {#if playback.editing}
                   <ChannelScope ch={i} />
                 {:else}
-                  <span class="vu"
-                    ><span class="vu-fill" style:width="{(vu[i] ?? 0) * 100}%"></span></span
-                  >
+                  <span class="vu">
+                    <span class="vu-fill" style:width="{(vu[i] ?? 0) * 100}%"></span>
+                  </span>
                 {/if}
               </span>
             {/each}
@@ -180,20 +184,25 @@
                     class:muted={playback.channelMutes[c]}
                     style:width="{win.colW}px"
                     data-c={c}
-                    >{#if ec}{#each FIELDS as f (f)}<span
+                  >
+                    {#if ec}{#each FIELDS as f (f)}<span
                           class="fld"
                           class:cursor={r === playback.cursorRow &&
                             c === playback.cursorCh &&
                             f === playback.cursorField}
-                          data-field={f}>{cellFieldText(ec, f)}</span
-                        >{/each}{/if}</span
-                  >{:else}<span
+                          data-field={f}
+                        >
+                          {cellFieldText(ec, f)}
+                        </span>{/each}{/if}
+                  </span>{:else}<span
                     class="cell"
                     class:cursor={r === playback.cursorRow && c === playback.cursorCh}
                     class:muted={playback.channelMutes[c]}
                     style:width="{win.colW}px"
-                    data-c={c}>{cell}</span
-                  >{/if}{/each}
+                    data-c={c}
+                  >
+                    {cell}
+                  </span>{/if}{/each}
             </div>
           </div>
         </div>

@@ -326,9 +326,9 @@
                 aria-expanded={row.open}
               >
                 <span class="chev" aria-hidden="true"><ChevronRight size={16} /></span>
-                <span class="grp-name"
-                  >{isGroupless ? GROUPLESS_LABEL : isNoAlbum ? NO_ALBUM_LABEL : row.name}</span
-                >
+                <span class="grp-name">
+                  {isGroupless ? GROUPLESS_LABEL : isNoAlbum ? NO_ALBUM_LABEL : row.name}
+                </span>
                 {#if isGroupless}<span class="grp-tag">no group</span>{/if}
                 <span class="grp-count">{row.count}</span>
               </button>
@@ -349,18 +349,20 @@
                        context trails — mirrors the transport's title-over-meta
                        order. The "—" placeholder is dropped when trailing (a bare
                        title reads cleaner than "title —" for no-artist tracks). -->
-                  <span class="name"
-                    ><span class="song">{t.title || t.filename}</span>{#if sub && sub !== "—"}<span
-                        class="sub">&nbsp;{sub}</span
-                      >{/if}</span
-                  >
+                  <span class="name">
+                    <span class="song">{t.title || t.filename}</span>{#if sub && sub !== "—"}<span
+                        class="sub"
+                      >
+                        &nbsp;{sub}
+                      </span>{/if}
+                  </span>
                   <span
                     class="plays"
                     title={t.play_count > 0 ? `${t.play_count} plays` : undefined}
                   >
-                    {#if t.play_count > 0}<span class="chip"
-                        ><Play size={8} fill="currentColor" />{t.play_count}</span
-                      >{/if}
+                    {#if t.play_count > 0}<span class="chip">
+                        <Play size={8} fill="currentColor" />{t.play_count}
+                      </span>{/if}
                   </span>
                   <span class="dur">{t.duration ? fmtTime(t.duration) : ""}</span>
                 </button>

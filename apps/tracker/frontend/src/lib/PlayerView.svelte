@@ -288,13 +288,16 @@
            per raster frame, reconstructed from the register writes — rather than
            a score, carrying the live chip state in its header. -->
       {#if playback.hasPatterns}
-        <button class:on={pv.tab === "pattern"} onclick={() => (pv.tab = "pattern")}>pattern</button
-        >
-        <button class:on={pv.tab === "samples"} onclick={() => (pv.tab = "samples")}>samples</button
-        >
+        <button class:on={pv.tab === "pattern"} onclick={() => (pv.tab = "pattern")}>
+          pattern
+        </button>
+        <button class:on={pv.tab === "samples"} onclick={() => (pv.tab = "samples")}>
+          samples
+        </button>
       {:else}
-        <button class:on={pv.tab === "pattern"} onclick={() => (pv.tab = "pattern")}>pattern</button
-        >
+        <button class:on={pv.tab === "pattern"} onclick={() => (pv.tab = "pattern")}>
+          pattern
+        </button>
       {/if}
       <button class:on={pv.tab === "viz"} onclick={() => (pv.tab = "viz")}>viz</button>
     </div>
@@ -420,37 +423,39 @@
       {#if settings.editor && playback.editing}
         <div class="editbar">
           <span class="lab">oct</span>
-          <button onclick={() => setEditOctave(playback.editOctave - 1)} aria-label="octave down"
-            >−</button
-          >
+          <button onclick={() => setEditOctave(playback.editOctave - 1)} aria-label="octave down">
+            −
+          </button>
           <span class="val">{playback.editOctave}</span>
-          <button onclick={() => setEditOctave(playback.editOctave + 1)} aria-label="octave up"
-            >+</button
-          >
+          <button onclick={() => setEditOctave(playback.editOctave + 1)} aria-label="octave up">
+            +
+          </button>
           <span class="lab">step</span>
-          <button onclick={() => setEditStep(playback.editStep - 1)} aria-label="step down"
-            >−</button
-          >
+          <button onclick={() => setEditStep(playback.editStep - 1)} aria-label="step down">
+            −
+          </button>
           <span class="val">{playback.editStep}</span>
           <button onclick={() => setEditStep(playback.editStep + 1)} aria-label="step up">+</button>
           <span class="lab">inst</span>
-          <button onclick={() => setEditInst(playback.editInst - 1)} aria-label="instrument down"
-            >−</button
-          >
-          <span class="val inst"
-            >{String(playback.editInst).padStart(2, "0")}
-            {playback.samples[playback.editInst - 1] ?? ""}</span
-          >
-          <button onclick={() => setEditInst(playback.editInst + 1)} aria-label="instrument up"
-            >+</button
-          >
+          <button onclick={() => setEditInst(playback.editInst - 1)} aria-label="instrument down">
+            −
+          </button>
+          <span class="val inst">
+            {String(playback.editInst).padStart(2, "0")}
+            {playback.samples[playback.editInst - 1] ?? ""}
+          </span>
+          <button onclick={() => setEditInst(playback.editInst + 1)} aria-label="instrument up">
+            +
+          </button>
           <button
             class="follow"
             class:on={playback.followPlay}
             aria-pressed={playback.followPlay}
             title="follow playback: view + cursor ride the playing row"
-            onclick={() => setFollowPlay(!playback.followPlay)}>follow</button
+            onclick={() => setFollowPlay(!playback.followPlay)}
           >
+            follow
+          </button>
           {#if playback.seqPlaying}
             <span class="lab">play</span>
             <span class="val play">{hex2(playback.seqRow)}</span>
@@ -516,8 +521,10 @@
               ? "The CRT screen doesn't apply to this visualiser"
               : crt.on
                 ? "Turn the CRT screen off"
-                : "Watch through a CRT screen"}>crt</button
+                : "Watch through a CRT screen"}
           >
+            crt
+          </button>
         </div>
         <!-- Inside .viz-view on purpose: that element is what goes fullscreen, and a
              sheet mounted outside it would be invisible while it is. -->
@@ -534,8 +541,10 @@
                   onclick={() => {
                     pv.vizMode = m;
                     pv.vizSheet = false;
-                  }}>{m}</button
+                  }}
                 >
+                  {m}
+                </button>
               {/each}
             </div>
           </div>

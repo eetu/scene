@@ -95,9 +95,9 @@
   {@const orphan = file && !file.favorite && file.play_count === 0 && file.playlists.length === 0}
   <li title={path} class:current={isPlaying(path)} class:orphan>
     <button class="f" onclick={() => onFile(path, hash)} title="play {nameOf(path)}">
-      {#if dirOf(path)}<span class="dir">{dirOf(path)} / </span>{/if}<span class="name"
-        >{nameOf(path)}</span
-      >
+      {#if dirOf(path)}<span class="dir">{dirOf(path)} / </span>{/if}<span class="name">
+        {nameOf(path)}
+      </span>
       {#if file}
         <span class="md5">{file.md5.slice(0, 8)}</span>
         {#if file.favorite}<span class="badge fav" title="favourite">★</span>{/if}
@@ -107,9 +107,9 @@
         {#each file.playlists as pl (pl)}
           <span class="badge list" title="in playlist “{pl}”">{pl}</span>
         {/each}
-        {#if orphan}<span class="badge unused" title="not favourited, played, or in any playlist"
-            >unused</span
-          >{/if}
+        {#if orphan}<span class="badge unused" title="not favourited, played, or in any playlist">
+            unused
+          </span>{/if}
       {/if}
     </button>
     <button

@@ -60,8 +60,10 @@
       class:active={active === it.letter}
       disabled={it.index == null}
       tabindex="-1"
-      onclick={() => it.index != null && onJump(it.index)}>{it.letter}</button
+      onclick={() => it.index != null && onJump(it.index)}
     >
+      {it.letter}
+    </button>
   {/each}
 </div>
 
