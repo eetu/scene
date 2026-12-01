@@ -20,7 +20,7 @@ on:
       - "wasm/libopenmpt-ext/**"
 
 env:
-  OMPT_REF: libopenmpt-0.8.7
+  OMPT_REF: libopenmpt-0.8.10
 
 jobs:
   build-libopenmpt-ext:
