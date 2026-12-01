@@ -24,7 +24,7 @@ stock chiptune3 WASM cannot do, as a **drop-in replacement** for
 
 - `Containerfile` — amd64 Debian + **emsdk 6.0.2** (pinned); runs under podman's
   amd64 emulation on arm64 macOS.
-- `build.sh` — clones OpenMPT (`OMPT_REF`, default `libopenmpt-0.8.7`), builds
+- `build.sh` — clones OpenMPT (`OMPT_REF`, default `libopenmpt-0.8.10`), builds
   the image, runs `compile.sh` inside it.
 - `compile.sh` (runs in the container) — applies the patches, compiles the
   `LIBOPENMPT_CXX_SOURCES` file set (from OpenMPT's own Makefile) with `em++`,
@@ -48,20 +48,17 @@ tag bump + rebuild + gate, not a manual re-vendor:
 
 ```sh
 ./build.sh                       # clone + image + compile → out/libopenmpt.worklet.js
-OMPT_REF=libopenmpt-0.8.7 ./build.sh   # or against a specific release tag
+OMPT_REF=libopenmpt-0.8.10 ./build.sh   # or against a specific release tag
 node spike/spike.mjs <module>    # gate: sample PCM + channel mute + structured cells
 ```
 
-Vendor the artifact into **both apps** — tracker (jamming + sample tools + the
+Vendor the artifact into `packages/player/vendor/chiptune3/`, which both apps'
+`static/vendor/chiptune3` symlink to — tracker (jamming + sample tools + the
 pattern editor) and party (sample jamming; the editor UI isn't wired into party's
-shared `PlayerStage`, so it stays tracker-only). The `decoder.worker.js` fork
-must match too:
+shared `PlayerStage`, so it stays tracker-only):
 
 ```sh
-for app in tracker party; do
-  cp out/libopenmpt.worklet.js ../../apps/$app/frontend/static/vendor/chiptune3/
-done
-# decoder.worker.js is a hand-vendored fork — keep both apps' copies identical.
+cp out/libopenmpt.worklet.js ../../packages/player/vendor/chiptune3/
 ```
 
 The custom build is ~1.4 MB larger than the stock worklet — the cost of
@@ -85,7 +82,7 @@ worker already holds for the playing module):
 
 ## Pins & bump anchors
 
-Pinned at **`libopenmpt-0.8.7`** + **emsdk 6.0.2** (libopenmpt 0.8.x requires
+Pinned at **`libopenmpt-0.8.10`** + **emsdk 6.0.2** (libopenmpt 0.8.x requires
 emscripten ≥ 3.1.51; 6.0.2 passes the spike gate). A bad bump **fails loudly**,
 not silently:
 

@@ -6,13 +6,13 @@
 # (we're arm64 → qemu). Clones OpenMPT, builds the image, runs compile.sh inside.
 #
 #   ./build.sh                       full build → out/libopenmpt.worklet.js
-#   OMPT_REF=libopenmpt-0.8.7 ./build.sh
+#   OMPT_REF=libopenmpt-0.8.10 ./build.sh
 #   IMG=libopenmpt-ext-build ./build.sh   reuse an existing emsdk image (skip image build)
 #   ./build.sh --shell               drop into the build container to debug
 set -euo pipefail
 cd "$(dirname "$0")"
 
-OMPT_REF="${OMPT_REF:-libopenmpt-0.8.7}"
+OMPT_REF="${OMPT_REF:-libopenmpt-0.8.10}"
 IMG="${IMG:-libopenmpt-ext-build}"
 SRC="$PWD/external/openmpt"
 OUT="$PWD/out"
