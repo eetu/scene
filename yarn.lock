@@ -717,7 +717,7 @@ __metadata:
     "@vitest/browser-playwright": "npm:^5.1.2"
     libsidplayfp-wasm: "npm:^1.1.1"
     playwright: "npm:^1.65.1"
-    svelte: "npm:^5.59.1"
+    svelte: "npm:^5.59.2"
     typescript: "npm:^6.0.2"
     vite: "npm:^8.3.8"
     vitest: "npm:^5.1.2"
@@ -1346,10 +1346,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"devalue@npm:^5.9.2, devalue@npm:^5.9.4":
+"devalue@npm:^5.9.4":
   version: 5.9.4
   resolution: "devalue@npm:5.9.4"
   checksum: 10/0cc1125e5d2e6c40d92b33fde5671106b07aa33a2b9d7cee47aa7b49e7ea38ffc3d37b3203cdfccfe81e864e71d6cb62e7ee459b61b6ddac2724c08208a18f13
+  languageName: node
+  linkType: hard
+
+"devalue@npm:^6.0.4":
+  version: 6.0.4
+  resolution: "devalue@npm:6.0.4"
+  checksum: 10/a577f71cfdbb8ca8b19cbbc8f92d77a6d2397cf1297f61036ecc17a83c5a2fb426f57b2b13b09fdd4d22220a60596194acc29a0c18657665f5478b72c2c3294b
   languageName: node
   linkType: hard
 
@@ -2333,7 +2340,7 @@ __metadata:
     playwright: "npm:^1.65.1"
     prettier: "npm:^3.10.1"
     prettier-plugin-svelte: "npm:^4.2.0"
-    svelte: "npm:^5.59.1"
+    svelte: "npm:^5.59.2"
     svelte-check: "npm:^4.7.8"
     typescript: "npm:^6.0.2"
     vite: "npm:^8.3.8"
@@ -2612,7 +2619,7 @@ __metadata:
   dependencies:
     prettier: "npm:^3.10.1"
     prettier-plugin-svelte: "npm:^4.2.0"
-    svelte: "npm:^5.59.1"
+    svelte: "npm:^5.59.2"
   languageName: unknown
   linkType: soft
 
@@ -2719,9 +2726,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"svelte@npm:^5.59.1":
-  version: 5.59.1
-  resolution: "svelte@npm:5.59.1"
+"svelte@npm:^5.59.2":
+  version: 5.59.2
+  resolution: "svelte@npm:5.59.2"
   dependencies:
     "@jridgewell/remapping": "npm:^2.3.5"
     "@jridgewell/sourcemap-codec": "npm:^1.6.0"
@@ -2731,14 +2738,14 @@ __metadata:
     aria-query: "npm:5.3.1"
     axobject-query: "npm:^4.1.0"
     clsx: "npm:^2.1.1"
-    devalue: "npm:^5.9.2"
+    devalue: "npm:^6.0.4"
     esm-env: "npm:^1.2.1"
     esrap: "npm:^2.4.2"
     is-reference: "npm:^3.0.3"
     locate-character: "npm:^3.0.0"
     magic-string: "npm:^0.30.11"
     zimmerframe: "npm:^1.1.2"
-  checksum: 10/9785988ff38204c9e19c1f417f2da2409ef5fc956d88683c5b386dbb45fdac0e4d4923b39e8c01849ce334dd1beff4621df2dd377187b9ddcb3ed0f98c474013
+  checksum: 10/de2bbf393535b9e2d052e262f242e2f8e8c7c682943777e504bb8b53e30cb7c3b4f5b66304a4140a14069298bc22953c6dbe4a7812ab892266a262bbaad0a9cb
   languageName: node
   linkType: hard
 
@@ -2816,7 +2823,7 @@ __metadata:
     playwright: "npm:^1.65.1"
     prettier: "npm:^3.10.1"
     prettier-plugin-svelte: "npm:^4.2.0"
-    svelte: "npm:^5.59.1"
+    svelte: "npm:^5.59.2"
     svelte-check: "npm:^4.7.8"
     typescript: "npm:^6.0.2"
     vite: "npm:^8.3.8"
