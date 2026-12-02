@@ -519,12 +519,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lucide/svelte@npm:^1.79.0":
-  version: 1.79.0
-  resolution: "@lucide/svelte@npm:1.79.0"
+"@lucide/svelte@npm:^1.80.0":
+  version: 1.80.0
+  resolution: "@lucide/svelte@npm:1.80.0"
   peerDependencies:
     svelte: ^5
-  checksum: 10/6ad8a6721472153687c7062ea51abbaa691ade51cf229e0651ce1c234d3984000417a12fcbd132f939f202bcce9d2aff161bc878489376589233b21deb58b8e5
+  checksum: 10/f8802b22c3408856b0cba7d61a0da33e8bcab1f11925a42e0bc4f015ec782f8ee329c6d55b89704bef1e4dde3ec9790a1cdd4f698c31705f42c72c1fbd311ce9
   languageName: node
   linkType: hard
 
@@ -753,9 +753,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sveltejs/kit@npm:^3.4.0":
-  version: 3.4.0
-  resolution: "@sveltejs/kit@npm:3.4.0"
+"@sveltejs/kit@npm:^3.4.1":
+  version: 3.4.1
+  resolution: "@sveltejs/kit@npm:3.4.1"
   dependencies:
     "@jridgewell/trace-mapping": "npm:^0.3.31"
     "@rolldown/pluginutils": "npm:^1.0.1"
@@ -779,7 +779,7 @@ __metadata:
       optional: true
   bin:
     svelte-kit: svelte-kit.js
-  checksum: 10/a8efb6eb1d7d75da42191a8bdcb2c587b25f419c4799838cf09eb6d160086ada05fd89bbc8ebcf66ff68c0426230beaed97326be6553eb3454e5da5cc609bad9
+  checksum: 10/f711931f522f0f7623f4ac10d0d82f93e7f12e0feb2699ddb37f3ef241bd3e9ed511c1b4c4ea0e8436f2001476d21fbb23c29f75b649d19576d6c13a4ac6af74
   languageName: node
   linkType: hard
 
@@ -2319,12 +2319,12 @@ __metadata:
     "@anarkisti/eslint-config": "npm:^1.0.0"
     "@anarkisti/igyb": "npm:^0.5.0"
     "@fontsource-variable/inter": "npm:^5.3.0"
-    "@lucide/svelte": "npm:^1.79.0"
+    "@lucide/svelte": "npm:^1.80.0"
     "@playwright/test": "npm:^1.65.1"
     "@scene/design": "workspace:*"
     "@scene/player": "workspace:*"
     "@sveltejs/adapter-static": "npm:^4.0.1"
-    "@sveltejs/kit": "npm:^3.4.0"
+    "@sveltejs/kit": "npm:^3.4.1"
     "@sveltejs/vite-plugin-svelte": "npm:^7.3.2"
     "@types/node": "npm:^26"
     "@vitejs/plugin-basic-ssl": "npm:^2.3.0"
@@ -2800,12 +2800,12 @@ __metadata:
     "@anarkisti/dab": "npm:^0.2.5"
     "@anarkisti/eslint-config": "npm:^1.0.0"
     "@fontsource-variable/inter": "npm:^5.3.0"
-    "@lucide/svelte": "npm:^1.79.0"
+    "@lucide/svelte": "npm:^1.80.0"
     "@playwright/test": "npm:^1.65.1"
     "@scene/design": "workspace:*"
     "@scene/player": "workspace:*"
     "@sveltejs/adapter-static": "npm:^4.0.1"
-    "@sveltejs/kit": "npm:^3.4.0"
+    "@sveltejs/kit": "npm:^3.4.1"
     "@sveltejs/vite-plugin-svelte": "npm:^7.3.2"
     "@tanstack/svelte-virtual": "npm:^3.13.54"
     "@types/node": "npm:^26"
