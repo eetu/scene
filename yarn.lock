@@ -246,14 +246,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@eslint/config-array@npm:^0.23.6":
-  version: 0.23.6
-  resolution: "@eslint/config-array@npm:0.23.6"
+"@eslint/config-array@npm:^0.23.7":
+  version: 0.23.7
+  resolution: "@eslint/config-array@npm:0.23.7"
   dependencies:
     "@eslint/object-schema": "npm:^3.0.5"
     debug: "npm:^4.3.1"
     minimatch: "npm:^11.0.5"
-  checksum: 10/090cbcfcd0de25c6ae8c1542a0a5a042806c52166e8e687b54dd317967c9fd9dabcaaa090ab62f68db8449e7916681a1d9d3a82ffd4e4b5b229ce0335edbcaf6
+  checksum: 10/6284bfc76df11dcc492a231f591c2d9d95d9e9790475846c0f20bba4954b4c7717752ebe47aa8208d73b9b792a05bcb5dc3e228e66f2c8066e5e659f777504f5
   languageName: node
   linkType: hard
 
@@ -519,12 +519,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lucide/svelte@npm:^1.80.0":
-  version: 1.80.0
-  resolution: "@lucide/svelte@npm:1.80.0"
+"@lucide/svelte@npm:^1.86.0":
+  version: 1.86.0
+  resolution: "@lucide/svelte@npm:1.86.0"
   peerDependencies:
     svelte: ^5
-  checksum: 10/f8802b22c3408856b0cba7d61a0da33e8bcab1f11925a42e0bc4f015ec782f8ee329c6d55b89704bef1e4dde3ec9790a1cdd4f698c31705f42c72c1fbd311ce9
+  checksum: 10/eb829bdafcaebc8ac238e69a772dcff54ec84789d95c57d12f601b0355cab682d248f94e7fb389f796397a812384529d8e9126cc7e1fbc57230b61de86814979
   languageName: node
   linkType: hard
 
@@ -547,14 +547,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/test@npm:^1.65.1":
-  version: 1.65.1
-  resolution: "@playwright/test@npm:1.65.1"
+"@playwright/test@npm:^1.65.2":
+  version: 1.65.2
+  resolution: "@playwright/test@npm:1.65.2"
   dependencies:
-    playwright: "npm:1.65.1"
+    playwright: "npm:1.65.2"
   bin:
     playwright: cli.js
-  checksum: 10/07ed24cf24c018e3f190a9d57efca3a131e8ad4ccbb5b1ec02d4bb5687edc6443a35b6bcac1139a03903add8b0cf33968422a6ca36ef50b929392748de8a423b
+  checksum: 10/11cdf6ae4068d5be0261ac5a685d25a6a2e9132768309169685738803da9daae5211dee0abb54a98454283fa5502e33f193378f02033d1a41dcbc29ad57e5445
   languageName: node
   linkType: hard
 
@@ -713,10 +713,10 @@ __metadata:
     "@glowbox/svelte": "npm:^1.13.2"
     "@glowbox/vfd": "npm:^1.13.2"
     "@scene/design": "workspace:*"
-    "@sveltejs/vite-plugin-svelte": "npm:^7.3.2"
+    "@sveltejs/vite-plugin-svelte": "npm:^7.3.3"
     "@vitest/browser-playwright": "npm:^5.1.2"
     libsidplayfp-wasm: "npm:^1.1.1"
-    playwright: "npm:^1.65.1"
+    playwright: "npm:^1.65.2"
     svelte: "npm:^5.59.2"
     typescript: "npm:^6.0.2"
     vite: "npm:^8.3.8"
@@ -790,35 +790,34 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sveltejs/vite-plugin-svelte@npm:^7.3.2":
-  version: 7.3.2
-  resolution: "@sveltejs/vite-plugin-svelte@npm:7.3.2"
+"@sveltejs/vite-plugin-svelte@npm:^7.3.3":
+  version: 7.3.3
+  resolution: "@sveltejs/vite-plugin-svelte@npm:7.3.3"
   dependencies:
-    deepmerge: "npm:^4.3.1"
     obug: "npm:^3.0.0"
     vitefu: "npm:^1.1.2"
   peerDependencies:
     svelte: ^5.46.4
     vite: ^8.0.0-beta.7 || ^8.0.0
-  checksum: 10/28bac9f165c186b238396fe5ef2ead7b6230ace1df247cd7eb6fd04e21824bf05f4250a690c329156ffa85fbe9fa37f570f27de1f8154944bc3b886fd7a5fc82
+  checksum: 10/5736924e0257d1d1dad138cd3534269ebe5fd1de5f9846f4246c84800414b8dd5195858c77cfd3739509b9c0221937b4ef9bd373200ba37f004c1a1c8b5f5dbe
   languageName: node
   linkType: hard
 
-"@tanstack/svelte-virtual@npm:^3.13.54":
-  version: 3.13.54
-  resolution: "@tanstack/svelte-virtual@npm:3.13.54"
+"@tanstack/svelte-virtual@npm:^3.13.58":
+  version: 3.13.58
+  resolution: "@tanstack/svelte-virtual@npm:3.13.58"
   dependencies:
-    "@tanstack/virtual-core": "npm:3.19.13"
+    "@tanstack/virtual-core": "npm:3.19.17"
   peerDependencies:
     svelte: ^3.48.0 || ^4.0.0 || ^5.0.0
-  checksum: 10/d357e28bd6f8b7b65e3e6ca45fbcec06d9ae2426b8af34b718e03516fe6a65c821b869292c5a175225f8a16af0533181ce8a57fe20dd36fa3b45537afc5b6ec6
+  checksum: 10/3793c4e01d7d6f3c80854a6a8d0bd9d721ebff6c657b84e64772e21740db58120ddc63be8a6e19ec4446300bc71220e5cc9df18b56a45a1144f95fd677b60e8b
   languageName: node
   linkType: hard
 
-"@tanstack/virtual-core@npm:3.19.13":
-  version: 3.19.13
-  resolution: "@tanstack/virtual-core@npm:3.19.13"
-  checksum: 10/9915c41273e7915822093f431e666ca50f72e35c71f558c10362fb5303a1a7959b67f85d93908915c712167cc343c8bd4b2fbc67865a6c3115f8dc3cd028f85d
+"@tanstack/virtual-core@npm:3.19.17":
+  version: 3.19.17
+  resolution: "@tanstack/virtual-core@npm:3.19.17"
+  checksum: 10/6ea50e02f50d8d7871a0cb00f29793ba6bc3545e137ae7b1ccb701ad04638f1eed04a8f69ee781e3445f3cfa4f1fee28755fe05ad85c8d952a8e73e0ad257c5e
   languageName: node
   linkType: hard
 
@@ -1332,13 +1331,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"deepmerge@npm:^4.3.1":
-  version: 4.3.1
-  resolution: "deepmerge@npm:4.3.1"
-  checksum: 10/058d9e1b0ff1a154468bf3837aea436abcfea1ba1d165ddaaf48ca93765fdd01a30d33c36173da8fbbed951dd0a267602bc782fe288b0fc4b7e1e7091afc4529
-  languageName: node
-  linkType: hard
-
 "detect-libc@npm:^2.0.3":
   version: 2.1.2
   resolution: "detect-libc@npm:2.1.2"
@@ -1608,13 +1600,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint@npm:^10.15.0":
-  version: 10.15.0
-  resolution: "eslint@npm:10.15.0"
+"eslint@npm:^10.16.0":
+  version: 10.16.0
+  resolution: "eslint@npm:10.16.0"
   dependencies:
     "@eslint-community/eslint-utils": "npm:^4.8.0"
     "@eslint-community/regexpp": "npm:^4.12.2"
-    "@eslint/config-array": "npm:^0.23.6"
+    "@eslint/config-array": "npm:^0.23.7"
     "@eslint/config-helpers": "npm:^0.7.0"
     "@eslint/core": "npm:^1.2.1"
     "@eslint/plugin-kit": "npm:^0.7.3"
@@ -1649,7 +1641,7 @@ __metadata:
       optional: true
   bin:
     eslint: bin/eslint.js
-  checksum: 10/210e852590cd25dd45192bd69861801f2ad692ff1ab60fcee88c9a5a7482b1626b052b0e12801301be55a811fb1aa5361b4632957848fb3bce5453833053df9e
+  checksum: 10/b7ff67a08189f30b650aca1aa8b39c8a466b502c293fe0e701706963868ab2f393126ab4b948baab7a44c92490a723b3d6227e3f2adb5ba142ce865eb6ee8348
   languageName: node
   linkType: hard
 
@@ -2326,22 +2318,22 @@ __metadata:
     "@anarkisti/eslint-config": "npm:^1.0.0"
     "@anarkisti/igyb": "npm:^0.5.0"
     "@fontsource-variable/inter": "npm:^5.3.0"
-    "@lucide/svelte": "npm:^1.80.0"
-    "@playwright/test": "npm:^1.65.1"
+    "@lucide/svelte": "npm:^1.86.0"
+    "@playwright/test": "npm:^1.65.2"
     "@scene/design": "workspace:*"
     "@scene/player": "workspace:*"
     "@sveltejs/adapter-static": "npm:^4.0.1"
     "@sveltejs/kit": "npm:^3.4.1"
-    "@sveltejs/vite-plugin-svelte": "npm:^7.3.2"
+    "@sveltejs/vite-plugin-svelte": "npm:^7.3.3"
     "@types/node": "npm:^26"
     "@vitejs/plugin-basic-ssl": "npm:^2.3.0"
     "@vitest/browser-playwright": "npm:^5.1.2"
-    eslint: "npm:^10.15.0"
-    playwright: "npm:^1.65.1"
-    prettier: "npm:^3.10.1"
+    eslint: "npm:^10.16.0"
+    playwright: "npm:^1.65.2"
+    prettier: "npm:^3.10.2"
     prettier-plugin-svelte: "npm:^4.2.0"
     svelte: "npm:^5.59.2"
-    svelte-check: "npm:^4.7.8"
+    svelte-check: "npm:^4.7.9"
     typescript: "npm:^6.0.2"
     vite: "npm:^8.3.8"
     vite-plugin-qrcode: "npm:^0.4.1"
@@ -2392,23 +2384,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.65.1":
-  version: 1.65.1
-  resolution: "playwright-core@npm:1.65.1"
+"playwright-core@npm:1.65.2":
+  version: 1.65.2
+  resolution: "playwright-core@npm:1.65.2"
   bin:
     playwright-core: cli.js
-  checksum: 10/aa79963cd789367a2ad882cce60e74dd5006129651da8395106b8b1c1a718b95565501943dd35c9d71944698d4afd122f59a0a930635b634841a0b38fe66255d
+  checksum: 10/e48bdde4e248473231283b530ab90e95fd671e6e63a71676d73ec686aa92d9760ba21381beb84548079c264d836863f3a047df8d9604e716ba8f819a24f45b56
   languageName: node
   linkType: hard
 
-"playwright@npm:1.65.1, playwright@npm:^1.65.1":
-  version: 1.65.1
-  resolution: "playwright@npm:1.65.1"
+"playwright@npm:1.65.2, playwright@npm:^1.65.2":
+  version: 1.65.2
+  resolution: "playwright@npm:1.65.2"
   dependencies:
-    playwright-core: "npm:1.65.1"
+    playwright-core: "npm:1.65.2"
   bin:
     playwright: cli.js
-  checksum: 10/41ffd721fe18ddc907abbe61479aa0c1ecb16719d7a6840f4f530a61e6c737f757d8ba0935dac10d9e80f308fd3f2eba47e2e9a0a8ceb8fdc0588af08d08fcba
+  checksum: 10/b688daed233962af11b5f722f715330bb4db52cdfc6d9f5f760ce5614ca5adc0fa2663a4f122e3878859711d27cd59da51210907486f6c9db81379ec2eed3b8f
   languageName: node
   linkType: hard
 
@@ -2504,12 +2496,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prettier@npm:^3.10.1":
-  version: 3.10.1
-  resolution: "prettier@npm:3.10.1"
+"prettier@npm:^3.10.2":
+  version: 3.10.2
+  resolution: "prettier@npm:3.10.2"
   bin:
     prettier: bin/prettier.cjs
-  checksum: 10/ab4fc7bbee5823eb99200f89172e1dc360a8225facc19db336f30aa4e089bd8576f141ca8e129ce6ce850f1d7beb4d6e8b7630c2522b3b2fdc62330114f828b2
+  checksum: 10/c8fcdb1d94dcbd1c1b5a3b78b4a40ddc7b449b67859210e1b4ee4892bb50d328842f6b917ae63592bb98fb1e53a067ab27eeb77ef740e807546c00508b312111
   languageName: node
   linkType: hard
 
@@ -2617,7 +2609,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "scene@workspace:."
   dependencies:
-    prettier: "npm:^3.10.1"
+    prettier: "npm:^3.10.2"
     prettier-plugin-svelte: "npm:^4.2.0"
     svelte: "npm:^5.59.2"
   languageName: unknown
@@ -2687,9 +2679,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"svelte-check@npm:^4.7.8":
-  version: 4.7.8
-  resolution: "svelte-check@npm:4.7.8"
+"svelte-check@npm:^4.7.9":
+  version: 4.7.9
+  resolution: "svelte-check@npm:4.7.9"
   dependencies:
     "@jridgewell/trace-mapping": "npm:^0.3.25"
     "@sveltejs/load-config": "npm:^0.2.3"
@@ -2698,11 +2690,11 @@ __metadata:
     picocolors: "npm:^1.0.0"
     sade: "npm:^1.7.4"
   peerDependencies:
-    svelte: ^4.0.0 || ^5.0.0-next.0
+    svelte: ^4.0.0 || ^5.0.0
     typescript: ^5.0.0 || ^6.0.0
   bin:
     svelte-check: bin/svelte-check
-  checksum: 10/1c776abedfdee7b4232f055e8f360a67777651a9a067e2f6fdb6233d2f24827d3fe7388c3ba7a5589be4124297331c81a8ef236d6d8a762ff2bed3e20e909b9c
+  checksum: 10/20c80350d73b98ef1356ddf1da6f2334cae768b8df389a85009b6c5b2f323f25aaa4418dd2bb346c41a654ed13fb85ea5fe536e14d2912b03aabbd9b80384ded
   languageName: node
   linkType: hard
 
@@ -2807,24 +2799,24 @@ __metadata:
     "@anarkisti/dab": "npm:^0.2.5"
     "@anarkisti/eslint-config": "npm:^1.0.0"
     "@fontsource-variable/inter": "npm:^5.3.0"
-    "@lucide/svelte": "npm:^1.80.0"
-    "@playwright/test": "npm:^1.65.1"
+    "@lucide/svelte": "npm:^1.86.0"
+    "@playwright/test": "npm:^1.65.2"
     "@scene/design": "workspace:*"
     "@scene/player": "workspace:*"
     "@sveltejs/adapter-static": "npm:^4.0.1"
     "@sveltejs/kit": "npm:^3.4.1"
-    "@sveltejs/vite-plugin-svelte": "npm:^7.3.2"
-    "@tanstack/svelte-virtual": "npm:^3.13.54"
+    "@sveltejs/vite-plugin-svelte": "npm:^7.3.3"
+    "@tanstack/svelte-virtual": "npm:^3.13.58"
     "@types/node": "npm:^26"
     "@vitejs/plugin-basic-ssl": "npm:^2.3.0"
     "@vitest/browser-playwright": "npm:^5.1.2"
-    eslint: "npm:^10.15.0"
+    eslint: "npm:^10.16.0"
     fflate: "npm:^0.8.3"
-    playwright: "npm:^1.65.1"
-    prettier: "npm:^3.10.1"
+    playwright: "npm:^1.65.2"
+    prettier: "npm:^3.10.2"
     prettier-plugin-svelte: "npm:^4.2.0"
     svelte: "npm:^5.59.2"
-    svelte-check: "npm:^4.7.8"
+    svelte-check: "npm:^4.7.9"
     typescript: "npm:^6.0.2"
     vite: "npm:^8.3.8"
     vite-plugin-qrcode: "npm:^0.4.1"
