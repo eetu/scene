@@ -1,5 +1,7 @@
 # scene
 
+**▶ [Live demo](https://eetu.github.io/scene/)**
+
 Self-hosted **demoscene archive players** — a monorepo of small web apps for
 browsing and playing a personal collection of scene content. Each app is a Rust
 (axum) backend that embeds and serves a SvelteKit SPA and ships as a tiny
