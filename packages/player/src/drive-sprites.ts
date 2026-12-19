@@ -56,6 +56,8 @@ export type Atlas = {
   frames(key: string): number;
   /** What is placed on a sprite, in draw order. Empty for a plain sprite. */
   parts(key: string): Placed[];
+  /** The look index of a named variant of `key`, or 0 (its own palette) if it has none. */
+  look(key: string, variant: string): number;
 };
 
 /**
@@ -170,6 +172,7 @@ export function bakeAtlas(defs: Record<string, SpriteFile> = SPRITES): Atlas {
   const cells: { key: string; entry: Cell }[] = [];
   const counts = new Map<string, number>();
   const placements = new Map<string, Placed[]>();
+  const variants = new Map<string, string[]>();
   let penX = 0;
   let penY = 0;
   let shelfH = 0;
@@ -179,6 +182,7 @@ export function bakeAtlas(defs: Record<string, SpriteFile> = SPRITES): Atlas {
     counts.set(key, body.frames.length);
     // Index 0 is the palette itself — `null`, i.e. no variant selected.
     const looks: (string | null)[] = [null, ...variantNames(body)];
+    variants.set(key, variantNames(body));
     for (let t = 0; t < looks.length; t++) {
       for (let f = 0; f < body.frames.length; f++) {
         if (penX + body.w > MAX_ROW) {
@@ -244,6 +248,7 @@ export function bakeAtlas(defs: Record<string, SpriteFile> = SPRITES): Atlas {
     rect: (key, frame = 0, look = 0) => index.get(`${key}/${frame}/${look}`) ?? null,
     frames: (key) => counts.get(key) ?? 0,
     parts: (key) => placements.get(key) ?? [],
+    look: (key, variant) => (variants.get(key)?.indexOf(variant) ?? -1) + 1,
   };
 }
 

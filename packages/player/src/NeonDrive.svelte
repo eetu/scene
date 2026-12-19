@@ -74,6 +74,17 @@
     SIGN_NAMES,
     SIGN_SIZES,
   } from "./drive-sprites";
+  import {
+    addZeppelin,
+    hitZeppelin,
+    ignite,
+    paintZeppelin,
+    paintZeppelinGlow,
+    stepZeppelin,
+    type ZepView,
+    type Zeppelin,
+    zeppelinCast,
+  } from "./drive-zeppelin";
   import { playback, sampleBands } from "./player.svelte";
   import { driveFrames } from "./raf";
 
@@ -275,6 +286,51 @@
     }
     window.addEventListener("keydown", onWeatherKey);
 
+    // `?zeppelin=fly` keeps an airship in the sky, `?zeppelin=burn` sets each one
+    // alight as it crosses the middle: the same kind of pin as `?weather=`.
+    const zepPin = new URLSearchParams(window.location.search).get("zeppelin");
+    const zepView = (haze = 0): ZepView => ({
+      off: scroll * ZEP_PAR,
+      bw,
+      ground: HORIZON + 1,
+      horizon: HORIZON,
+      motion,
+      haze,
+    });
+
+    /** `z` sends another airship over, up to a sky's worth. */
+    function onZeppelinKey(e: KeyboardEvent) {
+      if (e.key !== "z" && e.key !== "Z") return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) {
+        return;
+      }
+      if (addZeppelin(fleet, atlas, zepView(), Math.random, false)) zepAt = clock;
+    }
+    window.addEventListener("keydown", onZeppelinKey);
+
+    /**
+     * Touching an airship sets it alight. `pointerdown` rather than `click`: the CRT
+     * screen over the pane forwards pointer events to the canvas beneath it, and a
+     * click is not one of them. The point goes through the same crop the frame is
+     * magnified with, so it lands on the buffer pixel that is under it.
+     */
+    const onZeppelinPoint = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const x = crop.sx + ((e.clientX - r.left) / r.width) * crop.sw;
+      const y = crop.sy + ((e.clientY - r.top) / r.height) * crop.sh;
+      const view = zepView();
+      // Last drawn is on top, so it is the one under the finger.
+      for (let i = fleet.length - 1; i >= 0; i--) {
+        if (hitZeppelin(fleet[i], x, y, view)) {
+          ignite(fleet[i]);
+          return;
+        }
+      }
+    };
+    el.addEventListener("pointerdown", onZeppelinPoint);
+
     // ---- frame state ----
     let clock = 0; // seconds of playback: weather, moon and every wobble
     let scroll = 0; // the near layer's travel, in buffer pixels
@@ -408,6 +464,20 @@
     let landmarkPick = -1;
     const LANDMARK_PAR = 0.15; // between the far city's 0.08 and the near one's 0.22
     const LANDMARK_BASE = HORIZON + 2; // its feet, between the two skylines' bases
+    /**
+     * An airship, crossing every few minutes; about one in four of them catches fire
+     * and comes apart over the city (drive-zeppelin.ts). Never alongside a landmark:
+     * the sky is not a parade.
+     *
+     * Behind the far city, not among the landmarks. At their parallax a loud track
+     * swept it across the whole frame in eight seconds, which is no speed for an
+     * airship, and carried the wreck off the left edge before it came down.
+     */
+    const ZEP_PAR = 0.05;
+    let fleet: Zeppelin[] = [];
+    let zepAt = -99;
+    /** The part of the buffer on screen, as of the last frame: where a touch lands. */
+    const crop = { sx: 0, sy: 0, sw: 1, sh: 1 };
 
     const RAIN = 300;
     const rainD = Array.from({ length: RAIN }, () => ({
@@ -2042,6 +2112,21 @@
           landmark = { name: LANDMARK_NAMES[landmarkPick], x: bw + 2 };
         }
 
+        if (active && fleet.length) {
+          const view = zepView();
+          fleet = fleet.filter((z) => stepZeppelin(z, dt, view, wind));
+        } else if (
+          active &&
+          bw > 0 &&
+          (zepPin === "fly" ||
+            zepPin === "burn" ||
+            (!landmark && clock - zepAt > 240 && Math.random() < dt * 0.02))
+        ) {
+          zepAt = clock;
+          const doomed = zepPin === "burn" || Math.random() < 0.25;
+          addZeppelin(fleet, atlas, zepView(), Math.random, doomed);
+        }
+
         if (w <= 0 || h <= 0) return;
         const wantW = Math.max(BUF_W_MIN, Math.min(BUF_W_MAX, Math.round((BUF_H * w) / h)));
         if (wantW !== bw) {
@@ -2069,6 +2154,10 @@
         // the speed reads off.
         const spare = bh - sh;
         const sy = spare - Math.min(spare, bh - (GROUND_Y + 12));
+        crop.sx = sx;
+        crop.sy = sy;
+        crop.sw = sw;
+        crop.sh = sh;
 
         // The coast. How far back the car may slide is whatever the crop leaves it
         // — on a tall pane the visible frame starts well right of the buffer's edge
@@ -2158,6 +2247,13 @@
         paintPlane(p, sky);
         paintMoon(p, sky, Math.round(bw * 0.72), 30, phase);
         paintClouds(p, sky);
+        if (fleet.length) {
+          // The glow first, so the ships stand in it; all of it before the far city,
+          // so the towers stand black against the fire.
+          const view = zepView(sky.haze);
+          for (const z of fleet) paintZeppelinGlow(p, z, view);
+          for (const z of fleet) paintZeppelin(p, z, atlas, view);
+        }
         paintSkyline(
           p,
           far,
@@ -2208,6 +2304,14 @@
         paintRain(p, sky, wind);
         paintSnow(p, sky, wind);
         paintLightning(p, sky, 2);
+        const cast = Math.min(
+          0.12,
+          fleet.reduce((sum, z) => sum + zeppelinCast(z), 0),
+        );
+        if (cast > 0.005) {
+          p.fillStyle = `rgba(255,120,60,${cast})`;
+          p.fillRect(0, 0, bw, bh);
+        }
         // The mood's colour cast, over the finished picture. Last, so it ties the
         // sky, the city, the road and the weather into one image — the wet moods
         // used to be the clear one with rain on top, because every layer below the
@@ -2251,6 +2355,8 @@
       stopFrames();
       fit.stop();
       window.removeEventListener("keydown", onWeatherKey);
+      window.removeEventListener("keydown", onZeppelinKey);
+      el.removeEventListener("pointerdown", onZeppelinPoint);
     };
   });
 </script>
