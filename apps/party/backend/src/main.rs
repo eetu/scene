@@ -1,4 +1,3 @@
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
-    party_backend::run_server().await
+fn main() -> anyhow::Result<()> {
+    scene_backend::shutdown::run(party_backend::run_server())
 }

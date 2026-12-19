@@ -273,6 +273,21 @@ impl Stack {
         panic!("scan did not finish within 30s");
     }
 
+    /// Send the backend SIGTERM and wait up to `within` for it to exit.
+    /// `None` if it is still running then.
+    pub async fn terminate(&mut self, within: Duration) -> Option<std::process::ExitStatus> {
+        let pid = self.child.id().to_string();
+        Command::new("kill").args(["-TERM", &pid]).status().ok()?;
+        let deadline = std::time::Instant::now() + within;
+        while std::time::Instant::now() < deadline {
+            if let Ok(Some(status)) = self.child.try_wait() {
+                return Some(status);
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        None
+    }
+
     pub async fn tracks(&self) -> Vec<serde_json::Value> {
         let r = self.get("/api/tracks").await;
         assert!(r.status().is_success());

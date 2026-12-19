@@ -122,8 +122,11 @@ impl IntoResponse for Error {
     }
 }
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
+fn main() -> anyhow::Result<()> {
+    scene_backend::shutdown::run(serve())
+}
+
+async fn serve() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
     tracing_subscriber::fmt()
         .with_env_filter(
@@ -158,7 +161,7 @@ async fn main() -> anyhow::Result<()> {
     let addr = format!("{host}:{port}");
     let listener = tokio::net::TcpListener::bind(&addr).await?;
     tracing::info!(%addr, "scene-transcoder listening");
-    axum::serve(listener, app).await?;
+    scene_backend::shutdown::serve(listener, app).await?;
     Ok(())
 }
 
