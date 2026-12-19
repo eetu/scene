@@ -12,6 +12,7 @@ path = "src/main.rs"
 # audio track as separate parts.
 axum = { workspace = true, features = ["multipart"] }
 tokio = { workspace = true }
+scene-backend = { workspace = true }
 anyhow = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }

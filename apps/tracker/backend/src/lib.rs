@@ -211,6 +211,6 @@ pub async fn run_server() -> anyhow::Result<()> {
 
     let listener = tokio::net::TcpListener::bind(&bind).await?;
     tracing::info!(%bind, "tracker listening");
-    axum::serve(listener, app).await?;
+    scene_backend::shutdown::serve(listener, app).await?;
     Ok(())
 }

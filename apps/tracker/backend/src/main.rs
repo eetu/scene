@@ -1,4 +1,3 @@
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
-    tracker_backend::run_server().await
+fn main() -> anyhow::Result<()> {
+    scene_backend::shutdown::run(tracker_backend::run_server())
 }

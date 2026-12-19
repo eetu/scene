@@ -1561,6 +1561,7 @@ dependencies = [
  "anyhow",
  "axum",
  "dotenvy",
+ "scene-backend",
  "serde",
  "serde_json",
  "tempfile",
