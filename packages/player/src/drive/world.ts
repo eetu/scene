@@ -4,7 +4,7 @@
 // it. Everything is korpi's but the numbers: the city is a `town` skyline, the weather spells of
 // a forecast, the car a body on wheels.
 
-import { memo } from "@anarkisti/korpi/core";
+import { hash, memo } from "@anarkisti/korpi/core";
 import {
   type Forcing,
   type Forecast,
@@ -36,6 +36,30 @@ export const TOWN: readonly RowSpec[] = [
   { z: -56, wide: [8, 15], high: [10, 26], lit: 0.32, signs: 0.3 },
   { z: -42, wide: [7, 13], high: [6, 20], lit: 0.36, signs: 0.45 },
 ];
+
+/**
+ * Real buildings among the generated ones, drawn as themselves: Näsinneula, Haukilahti's water
+ * tower and the Olympic stadium's tower, each `tall` m. One stands in each stretch of road
+ * `every` m long, somewhere in its middle third, never the same one twice running: at the car's
+ * speeds, one every couple of minutes.
+ */
+export const LANDMARKS = {
+  every: 2000,
+  towers: [
+    { name: "nasinneula", tall: 168 },
+    { name: "vesitorni", tall: 66 },
+    { name: "stadion", tall: 72 },
+  ],
+} as const;
+
+/** The landmark of stretch `k` of the road: where along it, m, and which of `LANDMARKS.towers`. */
+export const landmarkOf = (seed: number, k: number): { x: number; tower: number } => {
+  const n = LANDMARKS.towers.length;
+  // From the drive's start, each stretch steps on from the one before, so none follows itself.
+  let tower = Math.floor(hash(seed, Math.min(k, 0), 61) * n);
+  for (let j = 1; j <= k; j++) tower = (tower + 1 + Math.floor(hash(seed, j, 63) * (n - 1))) % n;
+  return { x: (k + 1 / 3 + hash(seed, k, 62) / 3) * LANDMARKS.every, tower };
+};
 
 export const MOODS = ["clear", "drizzle", "rain", "storm", "snow"] as const;
 export type Mood = (typeof MOODS)[number];

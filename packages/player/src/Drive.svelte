@@ -46,6 +46,7 @@
     nightUnder,
     paintCar,
     paintLamps,
+    paintLandmarks,
     paintNightSky,
     paintRoad,
     signHanger,
@@ -129,6 +130,8 @@
   /** Lightning: one seed for the drive, strikes a second at a storm's height; its cells pass
    *  this near, km, so its bolts come down from high enough to be seen over the city. */
   const STORM = { seed: 11, rate: 0.5, off: 1 };
+  /** Meteors an hour under a clear sky: a shower's, so a song sees one or two. */
+  const METEORS = 90;
   /** The rain's volume about the eye, m, from `near` out to the rail: as wide as the widest view
    *  at the rail and as high as its top there, so no drop wraps or starts in sight. Its drops at
    *  the heaviest, faint (out there a drop at its true speed takes four seconds to cross the
@@ -435,7 +438,7 @@
               storm: storm?.strength ?? 0,
               strikes: storm ? strikesAt(STORM, weather.storm, t) : undefined,
               top: Math.atan(horizon / view.focal),
-              meteors: cover < 0.3 ? meteorsAt({ seed: wseed, rate: 12 }, t) : undefined,
+              meteors: cover < 0.3 ? meteorsAt({ seed: wseed, rate: METEORS }, t) : undefined,
             });
             paintShips(pen, view, sprites, SPRITES[ZEPPELIN], fleet);
             const film = Math.min(1, now.rain / 3);
@@ -452,6 +455,7 @@
                 hash(seed, b.id, bay, floor, 9) < (vu[b.id % (vu.length || 1)] ?? 0) * 0.4,
               sign: signHanger(sprites, SPRITES, seed, signs),
             });
+            paintLandmarks(scene, view, sprites, SPRITES, seed, t);
             paintLamps(scene, view, sprites, SPRITES.lamp);
             paintCar(
               scene,

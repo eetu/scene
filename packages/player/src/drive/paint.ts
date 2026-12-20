@@ -26,7 +26,7 @@ import {
 } from "@anarkisti/korpi/town/paint";
 import { FLAT, floorDepths, type PerspectiveView, scaleAt } from "@anarkisti/korpi/view";
 
-import { DEPTH, TOWN } from "./world";
+import { DEPTH, LANDMARKS, landmarkOf, PX_PER_M, TOWN } from "./world";
 
 /** The night's own light: the city's violet cast over everything without light of its own; and
  *  under cloud, greyer and darker. */
@@ -211,6 +211,43 @@ export const paintLamps = (
       lamp,
       { x, y: 0, z: LAMPS.z },
       { variant: k & 1 ? "cyan" : undefined, lit: { keys: { N: 255 } } },
+    );
+  }
+};
+
+/** A landmark's aircraft light is on this long, s, of each turn of this long. */
+const BEACON = { on: 0.45, every: 1.6 };
+
+/**
+ * The landmarks in sight, each stood as far out as its drawing is its true height, so the city's
+ * nearer rows cover its foot as they would the building's: its windows lit, and its aircraft
+ * light blinking (the drawing's second frame is the light out).
+ */
+export const paintLandmarks = (
+  scene: Raster,
+  view: PerspectiveView,
+  sprites: Sprites,
+  art: Readonly<Record<string, SpriteFile>>,
+  seed: number,
+  t: number,
+) => {
+  const outOf = (s: SpriteFile, tall: number) => (PX_PER_M * DEPTH.car * s.h) / tall;
+  const deepest = Math.max(...LANDMARKS.towers.map((w) => outOf(art[w.name], w.tall)));
+  const [x0, x1] = seenAt(view, deepest, LANDMARKS.every / 3);
+  const frame = t % BEACON.every < BEACON.on ? 0 : 1;
+  for (let k = Math.floor(x0 / LANDMARKS.every); k * LANDMARKS.every < x1; k++) {
+    const { x, tower } = landmarkOf(seed, k);
+    const { name, tall } = LANDMARKS.towers[tower];
+    const s = art[name];
+    const out = outOf(s, tall);
+    const [a, b] = seenAt(view, out, s.w / 2 / scaleAt(view, out));
+    if (x < a || x > b) continue;
+    sprites.draw(
+      scene,
+      view,
+      s,
+      { x, y: 0, z: -out },
+      { frame, lit: { keys: { R: 255, W: 200 } } },
     );
   }
 };
