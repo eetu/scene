@@ -8,7 +8,7 @@
 // transport controls the OS buttons drive as a parameter to wirePlatformIntegration
 // (so it never imports the orchestration file — no cycle).
 
-import { wakeAudio } from "./background";
+import { syncBackgroundVisibility, wakeAudio } from "./background";
 import { host } from "./host";
 import { playback } from "./state.svelte";
 
@@ -109,8 +109,13 @@ export function wirePlatformIntegration(controls: TransportControls) {
   platformWired = true;
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState !== "visible") return;
-    if (playback.playing && !playback.paused) {
+    const active = playback.playing && !playback.paused;
+    if (document.visibilityState === "hidden") {
+      void syncBackgroundVisibility(true, active);
+      return;
+    }
+    void syncBackgroundVisibility(false, active);
+    if (active) {
       // iOS suspends Web Audio + stalls the routed element when hidden — revive
       // both on return to the foreground.
       void wakeAudio();
