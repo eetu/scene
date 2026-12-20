@@ -1,11 +1,22 @@
-// Background-playback audio routing + context-resume. iOS Safari (and
-// backgrounded desktop Safari) suspend a bare AudioContext when the tab is
-// hidden or the screen locks, which freezes the worklet → silence. Audio routed
-// through an <audio> *media element*, however, keeps playing in the background.
-// So we tap the graph with a MediaStreamDestination and play its stream through
-// a hidden <audio> element; once that element is actually playing we move output
-// entirely onto it (disconnecting context.destination so it isn't heard twice).
-// Best-effort: if the element won't play we keep the normal destination.
+// Background-playback audio routing + context-resume.
+//
+// Routing Web Audio through MediaStreamAudioDestinationNode → <audio> puts a
+// MediaStream / WebRTC adaptive resampler between the AudioWorklet and the
+// speakers, and detaches the AudioContext from the real-time hardware audio
+// callback — which causes audible pitch/tempo warping under load or when the
+// window is hidden. Only Safari needs that workaround (it suspends a bare
+// AudioContext when backgrounded or when the screen locks); desktop Chromium
+// and Firefox keep context.destination alive natively.
+//
+// So we pick the narrowest route each browser actually needs:
+//   - "direct"              (Chromium/Firefox/etc.): stay on context.destination
+//                           always — never create a MediaStream or <audio>.
+//   - "element-when-hidden" (desktop Safari): stay on context.destination while
+//                           visible; gesture-bless a silent <audio> on play and
+//                           swap onto it only while the tab is hidden, then
+//                           swap back to direct hardware output on return.
+//   - "always-element"      (iOS / iPadOS): move onto <audio> inside the play
+//                           gesture so lock-screen / app-switch playback survives.
 //
 // Engine-only (no store/transport deps): the engine is attached by ensurePlayer,
 // so this stays a leaf module and `wakeAudio` can be shared (playTrack, the jam
@@ -13,22 +24,110 @@
 
 import type { Engine } from "./engine";
 
-let engine: Engine | null = null;
+export type BackgroundRoutePolicy = "direct" | "element-when-hidden" | "always-element";
 
-/** Wire to the live engine. Called from ensurePlayer once the graph exists. */
-export function attachBackground(e: Engine) {
-  engine = e;
+/** Choose the background audio routing policy for the current browser. */
+export function detectRoutePolicy(
+  nav:
+    Pick<Navigator, "userAgent" | "platform" | "maxTouchPoints"> | undefined = typeof navigator !==
+  "undefined"
+    ? navigator
+    : undefined,
+): BackgroundRoutePolicy {
+  if (!nav) return "direct";
+  const ua = nav.userAgent ?? "";
+  // iPhone / iPad / iPod, plus iPadOS Safari reporting a desktop Macintosh UA.
+  const isIos =
+    /iP(hone|ad|od)/.test(ua) ||
+    ((nav.platform === "MacIntel" || /Macintosh/.test(ua)) && (nav.maxTouchPoints ?? 0) > 1);
+  if (isIos) return "always-element";
+  const isDesktopSafari =
+    /Safari\//.test(ua) && !/Chrom(e|ium)|CriOS|Edg|OPR|Firefox|FxiOS|Android/.test(ua);
+  if (isDesktopSafari) return "element-when-hidden";
+  return "direct";
 }
 
+let engine: Engine | null = null;
+let policy: BackgroundRoutePolicy = "direct";
 let mediaEl: HTMLAudioElement | null = null;
 let streamDest: MediaStreamAudioDestinationNode | null = null;
+let streamConnected = false;
 let routedToElement = false;
+let elementPrimed = false;
+// Monotonic guard so an in-flight async moveToElement() can't overwrite a newer
+// moveToDirect() or resetBackgroundRoute().
+let routeSeq = 0;
+
+/** Wire to the live engine. Called from ensurePlayer once the graph exists. */
+export function attachBackground(e: Engine, policyOverride?: BackgroundRoutePolicy) {
+  engine = e;
+  policy = policyOverride ?? detectRoutePolicy();
+}
+
+function connectStream() {
+  if (!engine || !streamDest || streamConnected) return;
+  engine.monoNode.connect(streamDest); // after the mono downmix, like the speaker path
+  streamConnected = true;
+}
+
+function disconnectStream() {
+  if (!engine || !streamDest || !streamConnected) return;
+  try {
+    engine.monoNode.disconnect(streamDest);
+  } catch {
+    /* edge not present */
+  }
+  streamConnected = false;
+}
+
+async function moveToElement() {
+  if (!engine || !mediaEl || !streamDest || routedToElement) return;
+  const seq = ++routeSeq;
+  const targetEngine = engine;
+  const targetEl = mediaEl;
+  connectStream();
+  try {
+    await targetEl.play();
+    if (seq !== routeSeq || engine !== targetEngine || mediaEl !== targetEl) {
+      targetEl.pause();
+      return;
+    }
+    try {
+      targetEngine.monoNode.disconnect(targetEngine.context.destination);
+    } catch {
+      /* wasn't connected to the speakers */
+    }
+    routedToElement = true;
+  } catch {
+    // Element playback blocked — keep the normal direct destination path.
+    if (seq === routeSeq) disconnectStream();
+  }
+}
+
+function moveToDirect() {
+  ++routeSeq;
+  if (!engine) return;
+  if (routedToElement) {
+    try {
+      engine.monoNode.connect(engine.context.destination);
+    } catch {
+      /* already connected */
+    }
+    routedToElement = false;
+  }
+  try {
+    mediaEl?.pause();
+  } catch {
+    /* already paused */
+  }
+  disconnectStream();
+}
 
 export function setupMediaElementRoute() {
+  if (policy === "direct") return;
   if (!engine || streamDest || typeof Audio === "undefined") return;
   try {
     const dest: MediaStreamAudioDestinationNode = engine.context.createMediaStreamDestination();
-    engine.monoNode.connect(dest); // after the mono downmix, like the speaker path
     const el = new Audio();
     el.srcObject = dest.stream;
     el.setAttribute("playsinline", "");
@@ -59,6 +158,8 @@ export function pauseMediaElement() {
  *  recreate-on-stall path). Removes the stale <audio> and clears the route flags
  *  so setupMediaElementRoute()/routeAudioToElement() run again on the new graph. */
 export function resetBackgroundRoute() {
+  ++routeSeq;
+  disconnectStream();
   try {
     mediaEl?.pause();
     mediaEl?.remove();
@@ -67,24 +168,55 @@ export function resetBackgroundRoute() {
   }
   mediaEl = null;
   streamDest = null;
+  streamConnected = false;
   routedToElement = false;
+  elementPrimed = false;
 }
 
-/** Move audible output onto the media element so playback survives the page
- *  being backgrounded. Call inside the play gesture; no-op once routed or if
- *  the element can't play (we then stay on context.destination). */
+/** Arm or activate the media-element route inside a play gesture.
+ *  - "direct": no-op (stays on context.destination).
+ *  - "always-element" (iOS): immediately moves output onto <audio>.
+ *  - "element-when-hidden" (desktop Safari): gesture-blesses the muted <audio>
+ *    once while keeping foreground output on context.destination, so a later
+ *    visibilitychange → hidden can swap onto <audio> without hitting autoplay. */
 export async function routeAudioToElement() {
-  if (!mediaEl || routedToElement || !engine) return;
+  if (policy === "direct" || !mediaEl || !engine) return;
+  if (policy === "always-element") {
+    await moveToElement();
+    return;
+  }
+  // Desktop Safari: if already hidden, route now; otherwise keep direct output
+  // and silently unlock the element inside this user gesture for later.
+  if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+    await moveToElement();
+    return;
+  }
+  if (elementPrimed) return;
+  const el = mediaEl;
+  const seq = routeSeq;
   try {
-    await mediaEl.play();
-    try {
-      engine.monoNode.disconnect(engine.context.destination);
-    } catch {
-      /* wasn't connected to the speakers */
+    el.muted = true;
+    await el.play();
+    if (seq === routeSeq && !routedToElement) {
+      el.pause();
     }
-    routedToElement = true;
+    elementPrimed = true;
   } catch {
-    /* element playback blocked — keep the normal destination path */
+    /* autoplay blocked — will retry on next gesture */
+  } finally {
+    el.muted = false;
+  }
+}
+
+/** Swap desktop Safari onto the MediaStream <audio> element only while the tab
+ *  is hidden, and back onto direct context.destination when visible again. No-op
+ *  on desktop Chromium/Firefox ("direct") and on iOS ("always-element"). */
+export async function syncBackgroundVisibility(hidden: boolean, active: boolean) {
+  if (policy !== "element-when-hidden") return;
+  if (hidden) {
+    if (active) await moveToElement();
+  } else {
+    moveToDirect();
   }
 }
 
