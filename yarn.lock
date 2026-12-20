@@ -56,6 +56,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@anarkisti/korpi@npm:^0.7.0":
+  version: 0.7.0
+  resolution: "@anarkisti/korpi@npm:0.7.0"
+  dependencies:
+    "@glowbox/lcd": "npm:^1.13.1"
+    "@glowbox/neon": "npm:^1.13.1"
+  peerDependencies:
+    "@anarkisti/dab": ^0.2.3
+  peerDependenciesMeta:
+    "@anarkisti/dab":
+      optional: true
+  checksum: 10/0b0fcf56fb7b5f488bcbce632b74f7e91da11d12fa9b7e2757f9e0f16556f70409b7625e5935e163122b1187e0b146ab25d771d9a3f8e953437f595bd0c7faa1
+  languageName: node
+  linkType: hard
+
 "@blazediff/core@npm:1.10.0":
   version: 1.10.0
   resolution: "@blazediff/core@npm:1.10.0"
@@ -297,7 +312,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@glowbox/lcd@npm:^1.13.2":
+"@glowbox/lcd@npm:^1.13.1, @glowbox/lcd@npm:^1.13.2":
   version: 1.13.2
   resolution: "@glowbox/lcd@npm:1.13.2"
   checksum: 10/a64766e55505b2cb22f3da9dbb3f624b347cd174fb1240c9a523e9b6e25bebed9a073e3b9d30428e8399cb3b0cd28f4e879c4f2dfa06afed74a737dda597d151
@@ -311,7 +326,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@glowbox/neon@npm:^1.13.2":
+"@glowbox/neon@npm:^1.13.1, @glowbox/neon@npm:^1.13.2":
   version: 1.13.2
   resolution: "@glowbox/neon@npm:1.13.2"
   checksum: 10/854a6d7f6204e5cb326590ec56c6cd4354b815a224c899a1d2a8a90a148e9d1e1a56b3240eb7c313dde2acc08947994278d5e8bba9f58a386626106e9fbf85b5
@@ -664,6 +679,7 @@ __metadata:
   resolution: "@scene/player@workspace:packages/player"
   dependencies:
     "@anarkisti/dab": "npm:^0.2.5"
+    "@anarkisti/korpi": "npm:^0.7.0"
     "@glowbox/crt": "npm:^1.13.2"
     "@glowbox/flip-dot": "npm:^1.13.2"
     "@glowbox/nixie": "npm:^1.13.2"

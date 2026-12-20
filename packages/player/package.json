@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@anarkisti/dab": "^0.2.5",
+    "@anarkisti/korpi": "^0.7.0",
     "@glowbox/crt": "^1.13.2",
     "@glowbox/flip-dot": "^1.13.2",
     "@glowbox/nixie": "^1.13.2",

@@ -60,7 +60,7 @@
   import GlowWave from "./GlowWave.svelte";
   import HiFiDeck from "./HiFiDeck.svelte";
   import LedBars from "./LedBars.svelte";
-  import NeonDrive from "./NeonDrive.svelte";
+  import Drive from "./Drive.svelte";
   import NixieScene from "./NixieScene.svelte";
   import PatternView from "./PatternView.svelte";
   import { playback } from "./player.svelte";
@@ -178,7 +178,7 @@
           {:else if vizMode === "tunnel"}
             <Tunnel active={playing} />
           {:else if vizMode === "drive"}
-            <NeonDrive active={playing} />
+            <Drive active={playing} />
           {:else if vizMode === "disco"}
             <DiscoBall active={playing} />
           {:else if vizMode === "tubes"}

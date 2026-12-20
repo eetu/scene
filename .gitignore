@@ -39,6 +39,7 @@ apps/tracker/frontend/static/demo/
 
 # vitest browser mode artifacts (screenshots / attachments)
 .vitest-attachments/
+.vitest/
 **/__screenshots__/
 
 # Frames written by the visualiser tests — one PNG per viz per sampled frame, for
@@ -48,7 +49,6 @@ packages/player/src/__tests__/crt/
 packages/player/src/__tests__/vfd-plate/
 packages/player/src/__tests__/nixie-shakedown/
 packages/player/src/__tests__/drive-shakedown/
-packages/player/src/__tests__/zeppelin-shakedown/
 
 # Claude Code agent worktrees — transient checkouts, not repo source.
 .claude/worktrees/
