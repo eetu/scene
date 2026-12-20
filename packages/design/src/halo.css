@@ -45,6 +45,34 @@
   /* Motion */
   --halo-d-fast: 0.15s;
   --halo-d-med: 0.5s;
+
+  /* Safe-area insets (defaulting to the browser's hardware insets). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* iOS/iPadOS WebKit (matched exclusively by -webkit-touch-callout, which macOS
+   Safari, Chrome, and Firefox do not support): on iPadOS 26/27 in standalone
+   home-screen PWAs (black-translucent + viewport-fit=cover) and in native
+   :fullscreen, the system draws a blurred status bar across the top edge while
+   env(safe-area-inset-top) can report 0px (or less than the blur band). Keep a
+   32px floor whenever a top status bar is present (min-height: 500px excludes
+   landscape iPhones, which hide the status bar; notched portrait iPhones report
+   47–59px, so max() keeps the larger hardware inset). */
+@supports (-webkit-touch-callout: none) {
+  @media (min-height: 500px) {
+    :root.standalone,
+    :fullscreen {
+      --safe-top: max(env(safe-area-inset-top, 0px), 32px);
+    }
+  }
+  @media (display-mode: standalone) and (min-height: 500px) {
+    :root {
+      --safe-top: max(env(safe-area-inset-top, 0px), 32px);
+    }
+  }
 }
 
 :root[data-theme="light"] {

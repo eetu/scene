@@ -180,7 +180,7 @@
   }
   .esc {
     position: fixed;
-    bottom: 16px;
+    bottom: calc(16px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
     left: 50%;
     transform: translateX(-50%);
     color: var(--muted);
@@ -221,13 +221,13 @@
     background: rgba(0, 0, 0, 0.72);
   }
   .fnav.prev {
-    left: 20px;
+    left: calc(20px + var(--safe-left, env(safe-area-inset-left, 0px)));
   }
   .fnav.next {
-    right: 20px;
+    right: calc(20px + var(--safe-right, env(safe-area-inset-right, 0px)));
   }
   .fcount {
-    top: 16px;
+    top: calc(16px + var(--safe-top, env(safe-area-inset-top, 0px)));
     left: 50%;
     transform: translateX(-50%);
     padding: 3px 10px;

@@ -474,8 +474,9 @@
     gap: 12px;
     /* Clear the iOS status bar (translucent, full-bleed under viewport-fit=cover)
        + the landscape notch. env() is 0 where there's no inset. */
-    padding: calc(14px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 14px
-      calc(20px + env(safe-area-inset-left));
+    padding: calc(14px + var(--safe-top, env(safe-area-inset-top, 0px)))
+      calc(20px + var(--safe-right, env(safe-area-inset-right, 0px))) 14px
+      calc(20px + var(--safe-left, env(safe-area-inset-left, 0px)));
     border-bottom: 1px solid var(--border);
   }
   .navtoggle {
@@ -572,7 +573,7 @@
      controls above the iOS home indicator; the panel fill spans the inset so the
      bar still meets the edge. */
   .musicbar {
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: var(--safe-bottom, env(safe-area-inset-bottom, 0px));
     background: var(--panel);
   }
   .cols {

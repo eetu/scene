@@ -606,13 +606,24 @@
     height: 100%;
     min-height: 0;
   }
-  /* iOS fallback fullscreen (no native Fullscreen API on a <div>). */
+  /* iOS fallback fullscreen (no native Fullscreen API on a <div>). Pad past the
+     iOS/iPadOS status bar, notch, and home indicator so the toolbar stays clear. */
   .emu.fs {
     position: fixed;
     inset: 0;
     z-index: 50;
     background: #000;
-    padding: 8px;
+    padding: calc(8px + var(--safe-top, env(safe-area-inset-top, 0px)))
+      calc(8px + var(--safe-right, env(safe-area-inset-right, 0px)))
+      calc(8px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))
+      calc(8px + var(--safe-left, env(safe-area-inset-left, 0px)));
+  }
+  .emu:fullscreen {
+    background: #000;
+    padding: calc(8px + var(--safe-top, env(safe-area-inset-top, 0px)))
+      calc(8px + var(--safe-right, env(safe-area-inset-right, 0px)))
+      calc(8px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))
+      calc(8px + var(--safe-left, env(safe-area-inset-left, 0px)));
   }
   .err {
     color: #ff4136;
