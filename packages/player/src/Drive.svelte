@@ -205,7 +205,7 @@
     let seed = 1;
     let worldKey = " ";
     let t = 0; // s the drive has run: the weather, the windows, the moon, the smoke
-    let car: WheeledState = parked({ x: 0, y: 0, z: -DEPTH.car });
+    let car: WheeledState = parked({ x: 0, y: 0, z: -DEPTH.carMiddle });
     const smoke = smokeOf({ cell: 0.3, layer: 0.5, every: 1 / 15, keep: 20 });
     let smoked = Number.NEGATIVE_INFINITY; // when the tyres last smoked, s
     /** A burning airship's smoke, and when it last smoked, s. */
@@ -350,7 +350,7 @@
           const kg = RUBBER.kg * slip * dt;
           for (const off of car.slip < 0 ? WHEELS : WHEELS.slice(0, 1))
             for (const side of [RUBBER.side, -RUBBER.side]) {
-              const at = { x: car.p.x + off, y: 0.2, z: -DEPTH.car + side };
+              const at = { x: car.p.x + off, y: 0.2, z: -DEPTH.carMiddle + side };
               smoke.add({ ...at, steam: false, kg, soot: 0.1, cool: true }, t);
             }
           smoked = t;
