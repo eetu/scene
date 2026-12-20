@@ -24,8 +24,8 @@ does not place this project's own code under the GPL.)
   <https://www.dosbox.com/>); vendored with one local patch to
   `emulators/emulators.js` (`audio-worklet`, replacing 8.5.4's WSOLA
   time-stretcher and harsh underflow mute with a smooth Catmull-Rom dynamic
-  rate control resampler + 44.1 kHz `AudioContext` hint, so GUS and SB music
-  play without warble, snaps, or dropouts).
+  rate control resampler + startup de-click ramp, so GUS and SB music play
+  without warble, snaps, or dropouts).
 - Bundles the **DOSBox-X** emulator core (`emulators/wdosbox-x.*`,
   GPL-2.0-or-later) — <https://github.com/js-dos/dosbox-x>, the js-dos fork of
   <https://dosbox-x.com/>.

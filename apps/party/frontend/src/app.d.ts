@@ -14,6 +14,8 @@ declare global {
   interface DosCommandInterface {
     simulateKeyPress: (...keyCodes: number[]) => void;
     sendKeyEvent: (keyCode: number, pressed: boolean) => void;
+    pause?: () => void;
+    resume?: () => void;
     exit?: () => void;
     /** Current framebuffer size (the DOS video mode). Polled to spot the demo
      *  switching out of its text-mode SETUP into graphics. */

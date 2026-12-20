@@ -68,8 +68,8 @@ function chordSample(t: number): number {
 }
 
 describe("vendored js-dos audio-worklet", () => {
-  test("requests 44.1 kHz AudioContext with fallback and keeps dispose cleanup", () => {
-    expect(EMULATORS_JS).toContain("sampleRate:44100");
+  test("uses native AudioContext with startup gain ramp and keeps dispose cleanup", () => {
+    expect(EMULATORS_JS).toContain("linearRampToValueAtTime(1");
     expect(EMULATORS_JS).toContain("dispose:o");
     // Must parse cleanly as JS without syntax errors.
     expect(() => new vm.Script(EMULATORS_JS)).not.toThrow();
@@ -151,8 +151,8 @@ describe("vendored js-dos audio-worklet", () => {
     expect(maxStep).toBeLessThan(0.06);
   });
 
-  test("absorbs ±2% emulator clock drift smoothly with zero underruns or trims", () => {
-    for (const drift of [1.02, 0.98]) {
+  test("absorbs ±0.4% emulator clock drift smoothly with zero underruns or trims", () => {
+    for (const drift of [1.004, 0.996]) {
       const rate = 44100;
       const proc = instantiateProcessor(rate);
       proc.port.onmessage?.({ data: { type: "init", sourceRate: rate } });
@@ -191,12 +191,31 @@ describe("vendored js-dos audio-worklet", () => {
         }
       }
 
-      // Buffer stays well away from both 0 (underrun) and 12288 (overflow trim),
-      // and no sample discontinuities occur.
+      // Buffer stays well away from both 0 (underrun) and 9216 (overflow trim),
+      // pitch skew stays imperceptible (<= 0.6%), and no discontinuities occur.
       expect(minBuf, `drift=${drift}`).toBeGreaterThan(500);
-      expect(maxBuf, `drift=${drift}`).toBeLessThan(10000);
+      expect(maxBuf, `drift=${drift}`).toBeLessThan(8000);
+      expect(Math.abs(proc.rateAdjust - 1), `drift=${drift}`).toBeLessThanOrEqual(0.0061);
       expect(maxStep, `drift=${drift}`).toBeLessThan(0.06);
     }
+  });
+
+  test("resets rate skew after a pause/underrun so resuming never warps pitch", () => {
+    const rate = 44100;
+    const proc = instantiateProcessor(rate);
+    proc.port.onmessage?.({ data: { type: "init", sourceRate: rate } });
+
+    // Start with a burst high enough to nudge rateAdjust above 1.
+    proc.port.onmessage?.({ data: new Float32Array(6000).fill(0.25) });
+    const q = new Float32Array(128);
+    for (let i = 0; i < 10; i++) proc.process([], [[q]]);
+    expect(proc.rateAdjust).toBeGreaterThan(1);
+    expect(proc.rateAdjust).toBeLessThanOrEqual(1.006);
+
+    // Drain completely (simulating pause during fullscreen switch).
+    for (let i = 0; i < 60; i++) proc.process([], [[q]]);
+    expect(q[127]).toBe(0);
+    expect(proc.rateAdjust).toBe(1);
   });
 
   test("recovers on the very next quantum after a brief underrun instead of muting 46 ms", () => {
@@ -212,10 +231,41 @@ describe("vendored js-dos audio-worklet", () => {
     // After draining past 3200 samples, the last quantum underruns → ramps to 0.
     expect(q[127]).toBe(0);
 
-    // Push a small 256-sample chunk (way below targetFrames = 3072).
-    // Must resume IMMEDIATELY rather than staying muted waiting to refill.
-    proc.port.onmessage?.({ data: new Float32Array(256).fill(0.5) });
+    // Push a small 512-sample chunk (way below targetFrames = 3072).
+    // Must resume IMMEDIATELY rather than staying muted waiting to refill,
+    // ramping in smoothly over ~6 ms instead of clicking.
+    proc.port.onmessage?.({ data: new Float32Array(512).fill(0.5) });
     proc.process([], [[q]]);
+    expect(q[0]).toBeGreaterThan(0);
+    expect(q[0]).toBeLessThan(0.05);
+    expect(q[127]).toBeGreaterThan(0.2);
+    for (let i = 0; i < 2; i++) proc.process([], [[q]]);
+    expect(q[127]).toBeCloseTo(0.5, 5);
+  });
+
+  test("attenuates a sound-card init DC step arriving after boot silence", () => {
+    const rate = 44100;
+    const proc = instantiateProcessor(rate);
+    proc.port.onmessage?.({ data: { type: "init", sourceRate: rate } });
+
+    // 100 ms of DOS boot silence, followed by a sudden 0 → 0.5 DAC turn-on step.
+    proc.port.onmessage?.({ data: new Float32Array(4410) });
+    const q = new Float32Array(128);
+    for (let i = 0; i < 10; i++) proc.process([], [[q]]);
+    expect(q[127]).toBe(0);
+
+    proc.port.onmessage?.({ data: new Float32Array(1024).fill(0.5) });
+    let maxStep = 0;
+    let prev = 0;
+    for (let i = 0; i < 30; i++) {
+      proc.process([], [[q]]);
+      for (let j = 0; j < 128; j++) {
+        maxStep = Math.max(maxStep, Math.abs(q[j] - prev));
+        prev = q[j];
+      }
+    }
+    // 6 ms fade-in turns a 0.5 step into < 0.003 per sample — no audible click.
+    expect(maxStep).toBeLessThan(0.01);
     expect(q[127]).toBeCloseTo(0.5, 5);
   });
 
@@ -227,11 +277,11 @@ describe("vendored js-dos audio-worklet", () => {
     for (let i = 0; i < 30; i++) {
       proc.port.onmessage?.({ data: new Float32Array(1024).fill(0.25) });
     }
-    expect(proc.bufferedFrames()).toBeLessThanOrEqual(12288);
+    expect(proc.bufferedFrames()).toBeLessThanOrEqual(9216);
     expect(proc.bufferedFrames()).toBeGreaterThanOrEqual(3072);
 
     const q = new Float32Array(128);
-    proc.process([], [[q]]);
+    for (let i = 0; i < 4; i++) proc.process([], [[q]]);
     expect(q[127]).toBeCloseTo(0.25, 5);
   });
 });
