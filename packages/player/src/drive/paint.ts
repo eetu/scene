@@ -341,11 +341,8 @@ export const signHanger =
     });
   };
 
-/** The car's picture is its near side, this much nearer than its middle, m: what is within its
- *  width (its tyres' smoke) is behind it. */
-const CAR_SIDE = 0.9;
-
-/** The car, its middle standing at `at`: its lamps and trim lit. */
+/** The car, its picture (its near side) standing at `at`, at that depth, so its image in the wet
+ *  road meets its tyres: its lamps and trim lit. */
 export const paintCar = (
   scene: Raster,
   view: PerspectiveView,
@@ -356,7 +353,6 @@ export const paintCar = (
 ) =>
   sprites.draw(scene, view, car, at, {
     parts,
-    dd: -CAR_SIDE,
     lit: { keys: { L: 255, T: 255, H: 170, M: 170 } },
   });
 

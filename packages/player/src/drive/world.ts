@@ -15,11 +15,13 @@ import {
 } from "@anarkisti/korpi/sky";
 import type { RowSpec } from "@anarkisti/korpi/town";
 
-/** How far out from the eye things stand, m, and how high it is. The car's lane is the plane
- *  the view is scaled at (`PX_PER_M` there), so the car is drawn at its sprite's size. */
+/** How far out from the eye things stand, m, and how high it is. The car's picture is its near
+ *  side, standing at `car`, the plane the view is scaled at (`PX_PER_M` there), so it is drawn at
+ *  its sprite's size; its middle, where its tyres are about, is half its width farther. */
 export const DEPTH = {
   eye: 2.2,
   car: 7,
+  carMiddle: 7.9,
   /** The lines across the road: between our two lanes, the centre, between theirs. */
   lines: [8.75, 12.25, 15.75],
   kerb: 19.25,
