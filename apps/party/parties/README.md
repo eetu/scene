@@ -411,8 +411,8 @@ Key rules:
 - **A DOS demo that needs a specific CPU** — `FileCfg.cputype`, keyed by the demo's
   **entry folder** (the one `files` key that isn't per-file: a CPU belongs to the
   production, so every build inside inherits it — the fix, the v2, the extender a
-  visitor might click). The default js-dos core (plain DOSBox) tops out at a Pentium
-  *without* MMX, so an MMX demo CPUID-gates and aborts before drawing anything:
+  visitor might click). DOSBox-X defaults to `cputype=auto` (no MMX), so an MMX
+  demo CPUID-gates and aborts before drawing anything:
 
   ```jsonc
   "files": {
@@ -420,14 +420,12 @@ Key rules:
   }
   ```
 
-  Setting it to anything the light core can't do switches that demo's bundle to the
-  **DOSBox-X** core — a 7.9 MB download and no JIT, so set it only where a demo
-  actually needs it. Write the standard DOSBox-X spelling (`pentium_mmx`,
-  `pentium_ii`, `486old`, …); `party.rs`'s `cpu_target` picks the core and the value
-  the core actually wants. Naming a specific exe still works and beats the folder,
-  for the rare prod whose two builds want different CPUs. An unrecognised value is
-  logged at startup and ignored — but a key that matches *nothing* is silent, so
-  **renaming the entry folder unpins the CPU**: move the key with the folder, and
+  Write the standard DOSBox-X spelling (`pentium_mmx`, `pentium_ii`, `486old`, …);
+  `party.rs`'s `cpu_target` maps it to the value DOSBox-X-in-js-dos accepts.
+  Naming a specific exe still works and beats the folder, for the rare prod whose
+  two builds want different CPUs. An unrecognised value is logged at startup and
+  ignored — but a key that matches *nothing* is silent, so **renaming the entry
+  folder unpins the CPU**: move the key with the folder, and
   note the rename also changes the production's id, so reload the SPA rather than
   trusting an open tab.
   - **Neither MMX spelling of DOSBox-X-in-js-dos actually advertises MMX in
@@ -609,12 +607,12 @@ The quirks (fixed in the app where noted — know them when a demo misbehaves):
   most `.CFG`s auto-detect (MIDAS, `ffffffff` sentinels) or match the
   SoundBlaster defaults. Scan for the pattern with
   `find <pc-compos> -iname setup.exe -o -iname '*.cfg'`.
-- **A PC demo that aborts instantly may want MMX.** The default core has none,
-  and such a demo says so on the way out (`CPU: no MMX support - aborting`) —
-  check its `FILE_ID.DIZ`/`.nfo` requirements block, then set `cputype` (Step 5)
-  to move it onto DOSBox-X. The only confirmation that counts is the demo
-  getting past its own check. Native `dosbox-x` is unaffected: there you write
-  `pentium_mmx` normally.
+- **A PC demo that aborts instantly may want MMX.** `cputype=auto` does not
+  advertise MMX, and such a demo says so on the way out (`CPU: no MMX support -
+  aborting`) — check its `FILE_ID.DIZ`/`.nfo` requirements block, then set
+  `cputype` (Step 5) to pin it to `pentium_mmx` (resolved to `pentium_ii`). The
+  only confirmation that counts is the demo getting past its own check. Native
+  `dosbox-x` is unaffected: there you write `pentium_mmx` normally.
 - **js-dos caches bundles by URL.** The backend builds each `.jsdos` bundle live
   from disk, but the browser caches the zip — change a bundled file and clients
   keep the stale one. Bump `BUNDLE_CONF_VERSION` in `frontend/src/lib/api.ts`.

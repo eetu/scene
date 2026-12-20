@@ -21,12 +21,14 @@ does not place this project's own code under the GPL.)
 
 - js-dos 8.5.4 · `apps/party/frontend/static/vendor/js-dos/`
 - Source: <https://github.com/caiiiycuk/js-dos> (wraps DOSBox,
-  <https://www.dosbox.com/>); vendored unmodified.
-- Bundles two emulator cores, both GPL-2.0-or-later:
-  - **DOSBox** (`emulators/wdosbox.*`) — the default core.
-  - **DOSBox-X** (`emulators/wdosbox-x.*`) — used by demos that need a CPU DOSBox
-    can't emulate (MMX and up) — <https://github.com/js-dos/dosbox-x>, the js-dos
-    fork of <https://dosbox-x.com/>.
+  <https://www.dosbox.com/>); vendored with one local patch to
+  `emulators/emulators.js` (`audio-worklet`, replacing 8.5.4's WSOLA
+  time-stretcher and harsh underflow mute with a smooth Catmull-Rom dynamic
+  rate control resampler + 44.1 kHz `AudioContext` hint, so GUS and SB music
+  play without warble, snaps, or dropouts).
+- Bundles the **DOSBox-X** emulator core (`emulators/wdosbox-x.*`,
+  GPL-2.0-or-later) — <https://github.com/js-dos/dosbox-x>, the js-dos fork of
+  <https://dosbox-x.com/>.
 - Corresponding source = the upstream repositories above.
 
 ## Audio engine

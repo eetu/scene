@@ -324,11 +324,6 @@ struct FileOut {
     kind: String,
     mime: String,
     size: i64,
-    /// js-dos core this executable runs on — `dosbox` (the light default) or
-    /// `dosboxX` when the party config pins a `cputype` only DOSBox-X can do.
-    /// The core is a `Dos()` option, so the SPA has to be told; the `cputype`
-    /// itself never leaves the backend (it goes into the bundle's conf).
-    dos_backend: &'static str,
 }
 
 async fn api_production(
@@ -336,7 +331,7 @@ async fn api_production(
     State(state): State<AppState>,
     Path(id): Path<String>,
 ) -> AppResult<Json<Value>> {
-    let (prod, mut files, meta) = state
+    let (prod, files, meta) = state
         .db
         .with(move |c| {
             let prod = c.query_row(
@@ -389,7 +384,6 @@ async fn api_production(
                         mime,
                         filename,
                         ext,
-                        dos_backend: "dosbox", // filled in below, off the party config
                     })
                 })?
                 .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -425,17 +419,6 @@ async fn api_production(
         })
         .await
         .map_err(|_| AppError::NotFound)?;
-
-    // A demo whose config pins an MMX-or-later `cputype` has to run on DOSBox-X,
-    // which the SPA selects when it starts js-dos (see `dosbox_conf`).
-    let parties = state.parties();
-    for f in files.iter_mut().filter(|f| f.kind == "exe") {
-        if let Some((party_dir, party_rel)) = f.rel_path.split_once('/') {
-            if let Some((backend, _)) = parties.for_dir(party_dir).cpu(party_rel) {
-                f.dos_backend = backend;
-            }
-        }
-    }
 
     Ok(Json(json!({
         "production": prod,
@@ -846,40 +829,35 @@ async fn api_meta(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// DOSBox config baked into every `.jsdos` bundle, tuned for demos/intros:
-/// `cycles=max` for raw speed (the framerate lever), a generous mixer prebuffer
-/// to stop audio underruns, an SB16, and a **Gravis UltraSound** — vital for
-/// 90s PC demos. The `BLASTER`/`ULTRASND` env vars let the productions detect
-/// both cards (and pick GUS for module music). SVGA S3 + 32 MB cover VESA demos.
+/// DOSBox-X config baked into every `.jsdos` bundle, tuned for demos/intros:
+/// `cycles=max 85%` for near-peak speed with enough worker headroom to keep the
+/// mixer tick steady, an SB16, and a **Gravis UltraSound** — vital for 90s PC
+/// demos. The `BLASTER`/`ULTRASND` env vars let the productions detect both
+/// cards (and pick GUS for module music). SVGA S3 + 32 MB + 8 MB VESA VRAM
+/// cover VESA demos.
 ///
-/// `cpu` is the core/`cputype` pair the party config pinned for this executable
-/// (see [`crate::party::cpu_target`]) — `None` is the default core at
-/// `cputype=auto`. Only the values that core accepts are ever emitted, so a
-/// DOSBox-X CPU (MMX and up) implies the SPA started the DOSBox-X core.
-fn dosbox_conf(exe: &str, cpu: Option<(&str, &str)>) -> String {
-    let (backend, cputype) = cpu.unwrap_or(("dosbox", "auto"));
-    // DOSBox-X keeps VESA video memory in a section of its own; the light core
-    // has no `[video]` and sizes it off `machine` instead.
-    let video = if backend == "dosboxX" {
-        "\n[video]\nvmemsize=8\n"
-    } else {
-        ""
-    };
+/// `cputype` is the override the party config pinned for this executable (see
+/// [`crate::party::cpu_target`]) — `None` defaults to `cputype=auto`.
+fn dosbox_conf(exe: &str, cputype: Option<&str>) -> String {
+    let cputype = cputype.unwrap_or("auto");
     format!(
         "[dosbox]
 machine=svga_s3
 memsize=32
-{video}
+
+[video]
+vmemsize=8
+
 [cpu]
 core=auto
 cputype={cputype}
-cycles=max
+cycles=max 85%
 
 [mixer]
 nosound=false
 rate=44100
 blocksize=1024
-prebuffer=50
+prebuffer=20
 
 [sblaster]
 sbtype=sb16
@@ -894,8 +872,9 @@ oplrate=44100
 gus=true
 gusrate=44100
 gusbase=240
-irq1=5
-dma1=3
+gusirq=5
+gusdma=3
+ultradir=C:\\
 
 [autoexec]
 @echo off
@@ -971,9 +950,8 @@ async fn api_bundle(
     };
     let exe_name = run_rel.rsplit('/').next().unwrap_or(&run_rel).to_string();
     // A pinned `cputype` for this executable (party-relative key, like every other
-    // per-file override). It picks both the conf value and — via the file's
-    // `dos_backend` in `api_production` — the js-dos core the SPA starts.
-    let cpu = run_rel
+    // per-file override), emitted straight into `.jsdos/dosbox.conf`.
+    let cputype = run_rel
         .split_once('/')
         .and_then(|(party_dir, party_rel)| state.parties().for_dir(party_dir).cpu(party_rel));
 
@@ -1039,7 +1017,7 @@ async fn api_bundle(
             zip.write_all(&bytes)?;
         }
         zip.start_file(".jsdos/dosbox.conf", opts)?;
-        zip.write_all(dosbox_conf(&exe_name, cpu).as_bytes())?;
+        zip.write_all(dosbox_conf(&exe_name, cputype).as_bytes())?;
         Ok(zip.finish()?.into_inner())
     })
     .await
@@ -1071,4 +1049,23 @@ async fn api_rescan(_auth: Auth, State(state): State<AppState>) -> AppResult<Jso
         "productions": result.productions,
         "parties": result.parties,
     })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dosbox_conf_configures_dosbox_x_and_gus() {
+        let default = dosbox_conf("DEMO.EXE", None);
+        assert!(default.contains("cputype=auto\n"));
+        assert!(default.contains("prebuffer=20\n"));
+        assert!(default.contains("cycles=max 85%\n"));
+        assert!(default.contains("[video]\nvmemsize=8\n"));
+        assert!(default.contains("gusirq=5\ngusdma=3\n"));
+
+        let pinned = dosbox_conf("PROT0X28.EXE", Some("pentium_ii"));
+        assert!(pinned.contains("cputype=pentium_ii\n"));
+        assert!(pinned.contains("[video]\nvmemsize=8\n"));
+    }
 }

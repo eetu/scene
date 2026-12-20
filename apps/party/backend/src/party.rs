@@ -82,23 +82,17 @@ pub struct FileCfg {
     /// Channel count, defaults to mono.
     #[serde(default)]
     pub audio_channels: Option<u32>,
-    /// DOSBox `cputype` for a demo that needs a specific CPU — normally authored
-    /// on the entry folder. Anything the light core can't do (`pentium_mmx` and up
-    /// — Byterapers' protocode0x28 CPUID-gates on MMX and aborts without it)
-    /// switches that demo's bundle to the DOSBox-X core: a 7.9 MB download and a
-    /// slower interpreter, hence per-demo rather than global. See [`cpu_target`]
-    /// for the accepted values and for why `pentium_mmx` resolves to a Pentium II;
-    /// an unknown value is warned about at load and ignored.
+    /// DOSBox-X `cputype` for a demo that needs a specific CPU — normally
+    /// authored on the entry folder (e.g. Byterapers' protocode0x28 CPUID-gates
+    /// on MMX and aborts at `cputype=auto`). See [`cpu_target`] for the
+    /// accepted values and for why `pentium_mmx` resolves to a Pentium II; an
+    /// unknown value is warned about at load and ignored.
     #[serde(default)]
     pub cputype: Option<String>,
 }
 
-/// Which js-dos core runs a given `cputype`, and the value that core's config
-/// wants — `None` for a value neither core knows.
-///
-/// The two vendored cores accept different sets, so the authored CPU picks the
-/// core: `wdosbox` is plain DOSBox (small, fast, tops out at Pentium without
-/// MMX), `wdosbox-x` is DOSBox-X (8086 through Pentium III, MMX).
+/// Resolve an authored `cputype` to the value DOSBox-X's config wants — `None`
+/// for an unknown value.
 ///
 /// `pentium_mmx` is the one value that isn't passed through, because neither
 /// DOSBox-X-in-js-dos spelling of it delivers a CPU that *reports* MMX:
@@ -108,31 +102,28 @@ pub struct FileCfg {
 /// `pentium_ii` is the lowest setting whose CPUID advertises MMX, and it runs
 /// that demo — so an authored `pentium_mmx` means "give me a CPU with MMX" and
 /// resolves here. Write `jsdos_pentium_mmx` explicitly for the fork's own mode.
-pub fn cpu_target(cputype: &str) -> Option<(&'static str, &'static str)> {
+pub fn cpu_target(cputype: &str) -> Option<&'static str> {
     Some(match cputype {
-        "auto" => ("dosbox", "auto"),
-        "386_slow" => ("dosbox", "386_slow"),
-        "386_prefetch" => ("dosbox", "386_prefetch"),
-        "486_slow" => ("dosbox", "486_slow"),
-        "486_prefetch" => ("dosbox", "486_prefetch"),
-        "pentium_slow" => ("dosbox", "pentium_slow"),
-        "pentium_mmx" => ("dosboxX", "pentium_ii"),
-        "jsdos_pentium_mmx" => ("dosboxX", "jsdos_pentium_mmx"),
-        "8086" => ("dosboxX", "8086"),
-        "8086_prefetch" => ("dosboxX", "8086_prefetch"),
-        "80186" => ("dosboxX", "80186"),
-        "80186_prefetch" => ("dosboxX", "80186_prefetch"),
-        "286" => ("dosboxX", "286"),
-        "286_prefetch" => ("dosboxX", "286_prefetch"),
-        "386" => ("dosboxX", "386"),
-        "486old" => ("dosboxX", "486old"),
-        "486old_prefetch" => ("dosboxX", "486old_prefetch"),
-        "486" => ("dosboxX", "486"),
-        "pentium" => ("dosboxX", "pentium"),
-        "ppro_slow" => ("dosboxX", "ppro_slow"),
-        "pentium_ii" => ("dosboxX", "pentium_ii"),
-        "pentium_iii" => ("dosboxX", "pentium_iii"),
-        "experimental" => ("dosboxX", "experimental"),
+        "auto" => "auto",
+        "8086" => "8086",
+        "8086_prefetch" => "8086_prefetch",
+        "80186" => "80186",
+        "80186_prefetch" => "80186_prefetch",
+        "286" => "286",
+        "286_prefetch" => "286_prefetch",
+        "386" => "386",
+        "386_prefetch" => "386_prefetch",
+        "486old" => "486old",
+        "486old_prefetch" => "486old_prefetch",
+        "486" => "486",
+        "486_prefetch" => "486_prefetch",
+        "pentium" => "pentium",
+        "pentium_mmx" => "pentium_ii",
+        "jsdos_pentium_mmx" => "jsdos_pentium_mmx",
+        "ppro_slow" => "ppro_slow",
+        "pentium_ii" => "pentium_ii",
+        "pentium_iii" => "pentium_iii",
+        "experimental" => "experimental",
         _ => return None,
     })
 }
@@ -248,16 +239,16 @@ impl PartyCfg {
         self.category(category).and_then(|c| c.video_fps)
     }
 
-    /// The js-dos core and DOSBox `cputype` for a DOS executable, by its
-    /// party-relative path: the exe's own key if the config names it, else the
-    /// nearest ancestor folder's. Pinning a demo means pinning its entry folder,
-    /// so every build inside — the fix, the v2, the extender the user might click
-    /// — runs on the same CPU; naming an exe outright still wins, for the rare
-    /// prod whose two builds want different ones.
+    /// The DOSBox-X `cputype` for a DOS executable, by its party-relative path:
+    /// the exe's own key if the config names it, else the nearest ancestor
+    /// folder's. Pinning a demo means pinning its entry folder, so every build
+    /// inside — the fix, the v2, the extender the user might click — runs on
+    /// the same CPU; naming an exe outright still wins, for the rare prod whose
+    /// two builds want different ones.
     ///
-    /// `None` when nothing on the path is pinned (the default core at
-    /// `cputype=auto`), or when the pin's value isn't recognised.
-    pub fn cpu(&self, party_rel: &str) -> Option<(&'static str, &'static str)> {
+    /// `None` when nothing on the path is pinned (defaults to `cputype=auto`),
+    /// or when the pin's value isn't recognised.
+    pub fn cpu(&self, party_rel: &str) -> Option<&'static str> {
         let mut path = party_rel;
         loop {
             if let Some(cputype) = self.file(path).and_then(|f| f.cputype.as_deref()) {
@@ -404,36 +395,30 @@ mod tests {
         assert_eq!(cfg.cpu("pc/demo/x.exe"), None);
     }
 
-    /// The authored `cputype` picks the core, and `pentium_mmx` has to reach the
-    /// conf as `pentium_ii` — neither MMX spelling this core accepts produces a
-    /// CPU that reports MMX, so a demo gated on it would still abort.
+    /// `pentium_mmx` has to reach the conf as `pentium_ii` — neither MMX
+    /// spelling this core accepts produces a CPU that reports MMX, so a demo
+    /// gated on it would still abort.
     #[test]
-    fn cputype_selects_the_core() {
+    fn cputype_resolves_for_dosbox_x() {
         let cfg: PartyCfg = serde_json::from_str(
             r#"{"slug":"botb","name":"B",
                 "files":{"pc/11 - Byterapers - Protocode 0x28":
                            {"cputype":"pentium_mmx"},
-                         "pc/slowdemo/SLOW.EXE":{"cputype":"386_slow"},
+                         "pc/slowdemo/SLOW.EXE":{"cputype":"386"},
                          "pc/typo/T.EXE":{"cputype":"pentum_mmx"}}}"#,
         )
         .unwrap();
 
         assert_eq!(
             cfg.cpu("pc/11 - Byterapers - Protocode 0x28/PROT0X28.EXE"),
-            Some(("dosboxX", "pentium_ii"))
+            Some("pentium_ii")
         );
         // The fork's own mode stays reachable, but only if asked for by name.
-        assert_eq!(
-            cpu_target("jsdos_pentium_mmx"),
-            Some(("dosboxX", "jsdos_pentium_mmx"))
-        );
-        assert_eq!(
-            cfg.cpu("pc/slowdemo/SLOW.EXE"),
-            Some(("dosbox", "386_slow"))
-        );
+        assert_eq!(cpu_target("jsdos_pentium_mmx"), Some("jsdos_pentium_mmx"));
+        assert_eq!(cfg.cpu("pc/slowdemo/SLOW.EXE"), Some("386"));
         // Unknown value → no override at all (warned about at load).
         assert_eq!(cfg.cpu("pc/typo/T.EXE"), None);
-        // Nothing on the path is pinned → the default core.
+        // Nothing on the path is pinned → default (`auto`).
         assert_eq!(cfg.cpu("pc/unlisted/U.EXE"), None);
     }
 
@@ -446,11 +431,11 @@ mod tests {
             r#"{"slug":"botb","name":"B",
                 "files":{"pc/11 - Byterapers - Protocode 0x28":{"cputype":"pentium_mmx"},
                          "pc/11 - Byterapers - Protocode 0x28/OLD.EXE":
-                           {"cputype":"pentium_slow"}}}"#,
+                           {"cputype":"pentium"}}}"#,
         )
         .unwrap();
 
-        let mmx = Some(("dosboxX", "pentium_ii"));
+        let mmx = Some("pentium_ii");
         assert_eq!(
             cfg.cpu("pc/11 - Byterapers - Protocode 0x28/PROT0X28.EXE"),
             mmx
@@ -467,7 +452,7 @@ mod tests {
         // Naming an exe outright beats the folder, for a prod whose builds differ.
         assert_eq!(
             cfg.cpu("pc/11 - Byterapers - Protocode 0x28/OLD.EXE"),
-            Some(("dosbox", "pentium_slow"))
+            Some("pentium")
         );
         // The neighbouring entry is unaffected.
         assert_eq!(cfg.cpu("pc/10 - Acme - 303/DEMO.EXE"), None);
