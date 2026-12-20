@@ -180,8 +180,9 @@
     gap: 12px;
     /* Clear the iOS status bar (translucent, full-bleed under viewport-fit=cover)
        + the landscape notch. env() is 0 where there's no inset. */
-    padding: calc(16px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 16px
-      calc(20px + env(safe-area-inset-left));
+    padding: calc(16px + var(--safe-top, env(safe-area-inset-top, 0px)))
+      calc(20px + var(--safe-right, env(safe-area-inset-right, 0px))) 16px
+      calc(20px + var(--safe-left, env(safe-area-inset-left, 0px)));
     border-bottom: 1px solid var(--border);
     background-color: var(--surface);
   }

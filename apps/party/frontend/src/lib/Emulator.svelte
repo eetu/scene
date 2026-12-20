@@ -440,20 +440,31 @@
     /* Positioning context for the sound-card snackbar overlay. */
     position: relative;
   }
-  /* iOS fallback fullscreen (no native Fullscreen API on a <div>). */
+  /* iOS fallback fullscreen (no native Fullscreen API on a <div>). Pad past the
+     iOS/iPadOS status bar, notch, and home indicator so the toolbar stays clear. */
   .emu.fs {
     position: fixed;
     inset: 0;
     z-index: 50;
     background: #000;
-    padding: 8px;
+    padding: calc(8px + var(--safe-top, env(safe-area-inset-top, 0px)))
+      calc(8px + var(--safe-right, env(safe-area-inset-right, 0px)))
+      calc(8px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))
+      calc(8px + var(--safe-left, env(safe-area-inset-left, 0px)));
   }
-  /* Real fullscreen (desktop) fills the screen via the UA stylesheet; give it
-     the same backdrop + inset so the toolbar sits over black, not a stretched
-     transparent box. */
+  /* Real fullscreen (desktop + iPadOS Safari) fills the screen via the UA
+     stylesheet; give it the same backdrop + safe-area inset so the toolbar sits
+     over black and clear of the iPadOS system status bar. */
   .emu:fullscreen {
     background: #000;
-    padding: 8px;
+    padding: calc(8px + var(--safe-top, env(safe-area-inset-top, 0px)))
+      calc(8px + var(--safe-right, env(safe-area-inset-right, 0px)))
+      calc(8px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))
+      calc(8px + var(--safe-left, env(safe-area-inset-left, 0px)));
+  }
+  .emu.fs .snack,
+  .emu:fullscreen .snack {
+    bottom: calc(14px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
   /* Immersive idle: fade the toolbar out and hide the cursor; any activity
      re-reveals them (autohideControls). Only reached in fullscreen. */

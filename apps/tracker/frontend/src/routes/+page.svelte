@@ -618,8 +618,9 @@
     gap: 12px;
     /* Pad past the iOS status bar (translucent, overlays content under
        viewport-fit=cover) + the landscape notch. env() is 0 where there's none. */
-    padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px
-      calc(14px + env(safe-area-inset-left));
+    padding: calc(10px + var(--safe-top, env(safe-area-inset-top, 0px)))
+      calc(14px + var(--safe-right, env(safe-area-inset-right, 0px))) 10px
+      calc(14px + var(--safe-left, env(safe-area-inset-left, 0px)));
     background: var(--panel);
     border-bottom: 1px solid var(--border);
   }
@@ -780,7 +781,9 @@
     z-index: 5;
     /* Keep the controls clear of the iOS home indicator / landscape notch; the
        dock's panel fill extends into the inset so the bar still meets the edge. */
-    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding: 0 var(--safe-right, env(safe-area-inset-right, 0px))
+      var(--safe-bottom, env(safe-area-inset-bottom, 0px))
+      var(--safe-left, env(safe-area-inset-left, 0px));
     background: var(--panel);
   }
 
@@ -793,8 +796,9 @@
       /* Keep the safe-area top inset (iOS status bar / notch under
          viewport-fit=cover); the flat override here used to drop it, hiding the
          first header row under the clock. */
-      padding: calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px
-        calc(10px + env(safe-area-inset-left));
+      padding: calc(8px + var(--safe-top, env(safe-area-inset-top, 0px)))
+        calc(10px + var(--safe-right, env(safe-area-inset-right, 0px))) 8px
+        calc(10px + var(--safe-left, env(safe-area-inset-left, 0px)));
     }
     /* Row 1 is always [brand … icon buttons]; everything else wraps below. */
     .bar > * {

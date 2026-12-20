@@ -283,8 +283,9 @@
        hold its buttons below the status bar and clear of a landscape notch — the
        blurred fill still runs into the inset. env() is 0 where there is none, so
        this costs a desktop nothing. */
-    padding: calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 6px
-      calc(8px + env(safe-area-inset-left));
+    padding: calc(6px + var(--safe-top, env(safe-area-inset-top, 0px)))
+      calc(8px + var(--safe-right, env(safe-area-inset-right, 0px))) 6px
+      calc(8px + var(--safe-left, env(safe-area-inset-left, 0px)));
     transition:
       transform 0.3s ease,
       opacity 0.3s ease;
