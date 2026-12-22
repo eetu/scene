@@ -14,6 +14,9 @@
     onprev,
     onnext,
     navLabel = "",
+    pending = false,
+    ahead = [],
+    behind = [],
   }: {
     src: string;
     alt?: string;
@@ -22,6 +25,12 @@
     onnext?: () => void;
     /** Position readout, e.g. "3 / 12". Its presence shows prev/next at all. */
     navLabel?: string;
+    /** The host is still finding out what to show: `src` is the picture before. */
+    pending?: boolean;
+    /** Pictures either side of this one, nearest first, to load before they are
+     *  asked for. A format the browser can't show takes the transcoder a while. */
+    ahead?: string[];
+    behind?: string[];
   } = $props();
 
   let stage = $state<HTMLElement | null>(null);
@@ -29,6 +38,43 @@
   let pseudo = $state(false); // viewport overlay fallback
   const fs = $derived(native || pseudo);
   let failedSrc = $state<string | null>(null);
+  let loadedSrc = $state<string | null>(null);
+  const failed = $derived(!pending && failedSrc === src);
+  // An <img> goes on showing its old picture until the new one has arrived.
+  const loading = $derived(pending || (loadedSrc !== src && failedSrc !== src));
+
+  let dir = $state<1 | -1>(1);
+  function step(d: 1 | -1) {
+    dir = d;
+    if (d > 0) onnext?.();
+    else onprev?.();
+  }
+
+  // Load the neighbours once this picture is up, one at a time so they don't
+  // compete with it, the way the user is heading first. Joined into a string so
+  // that a new array of the same URLs doesn't start over.
+  const queue = $derived(
+    (dir > 0 ? [...ahead, ...behind.slice(0, 1)] : [...behind, ...ahead.slice(0, 1)]).join("\n"),
+  );
+  let preloaded: HTMLImageElement[] = []; // held, so the browser keeps them
+  $effect(() => {
+    if (loading || !queue) return;
+    const urls = queue.split("\n");
+    let stale = false;
+    void (async () => {
+      const kept = preloaded;
+      preloaded = [];
+      for (const url of urls) {
+        if (stale) return;
+        const had = kept.find((i) => i.getAttribute("src") === url);
+        const img = had ?? new Image();
+        preloaded.push(img);
+        if (!had) img.src = url;
+        await img.decode().catch(() => {}); // a bad one is reported when it is opened
+      }
+    })();
+    return () => (stale = true);
+  });
 
   const IDLE_MS = 2500;
   let shown = $state(false);
@@ -73,8 +119,8 @@
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target as HTMLElement | null;
     if (t?.closest?.("input, textarea, [contenteditable], [role=dialog]")) return;
-    if (e.key === "ArrowLeft") onprev?.();
-    else if (e.key === "ArrowRight") onnext?.();
+    if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowRight") step(1);
     else if (e.key === "f" || e.key === "F") void toggleFs();
     else if (e.key === "Escape" && pseudo) pseudo = false;
     else return;
@@ -93,19 +139,29 @@
   class:fs
   class:pseudo
   class:shown
+  class:loading
+  aria-busy={loading}
   role="group"
   aria-label="image viewer"
   onpointerdowncapture={(e) => (touch = e.pointerType !== "mouse")}
   onpointermove={(e) => e.pointerType === "mouse" && showTools()}
-  use:pageSwipe={{ once: true, onPage: (dir) => (dir > 0 ? onnext?.() : onprev?.()) }}
+  use:pageSwipe={{ once: true, onPage: step }}
 >
-  {#if failedSrc === src}
+  {#if failed}
     <p class="err">could not decode image</p>
   {:else}
     <!-- The fullscreen button in the drawer is the keyboard route. -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-    <img {src} {alt} draggable="false" onclick={onImageClick} onerror={() => (failedSrc = src)} />
+    <img
+      {src}
+      {alt}
+      draggable="false"
+      onclick={onImageClick}
+      onload={() => (loadedSrc = src)}
+      onerror={() => (failedSrc = src)}
+    />
   {/if}
+  {#if loading}<p class="wait" role="status">loading…</p>{/if}
   <div
     class="tools"
     role="toolbar"
@@ -116,11 +172,16 @@
     onpointerdown={showTools}
   >
     {#if navLabel}
-      <button onclick={onprev} disabled={!onprev} aria-label="previous image" title="Previous (←)">
+      <button
+        onclick={() => step(-1)}
+        disabled={!onprev}
+        aria-label="previous image"
+        title="Previous (←)"
+      >
         <ChevronLeft size={20} />
       </button>
       <span class="count">{navLabel}</span>
-      <button onclick={onnext} disabled={!onnext} aria-label="next image" title="Next (→)">
+      <button onclick={() => step(1)} disabled={!onnext} aria-label="next image" title="Next (→)">
         <ChevronRight size={20} />
       </button>
     {/if}
@@ -154,6 +215,27 @@
     cursor: zoom-in;
     -webkit-user-select: none;
     user-select: none;
+  }
+  /* The delay lets a picture that is already loaded replace the old one without a
+     blink. */
+  .loading img {
+    opacity: 0;
+    transition: opacity 0.1s 0.12s;
+  }
+  .wait {
+    position: absolute;
+    margin: 0;
+    color: var(--muted);
+    pointer-events: none;
+    animation: appear 0.1s 0.22s backwards;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  .fs .wait {
+    color: #a0a0a0; /* on black in both themes */
   }
   .fs {
     background: #000;

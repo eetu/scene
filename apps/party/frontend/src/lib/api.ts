@@ -172,6 +172,13 @@ export function assetUrl(hash: string, target: "png" | "mp4"): string {
   return `/api/asset/${hash}.${target}`;
 }
 
+const NATIVE_IMG = /\.(gif|jpe?g|png|bmp)$/i;
+/** URL that shows a picture: browser-native formats raw, the rest as PNG. The
+ *  backend derives an image's MIME type from its extension, so the name decides. */
+export function imageUrl(hash: string, filename: string): string {
+  return NATIVE_IMG.test(filename) ? fileUrl(hash) : assetUrl(hash, "png");
+}
+
 /** URL for a production's js-dos bundle (PC demos/intros). The `v` is the
  *  bundle revision — bump it whenever the backend's generated config OR the
  *  bundled demo files change (e.g. a corrected SOUND.CFG), so the browser +

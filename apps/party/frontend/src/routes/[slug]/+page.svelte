@@ -20,7 +20,7 @@
   import { cueInOrder, playback, stop as stopPlayback, type Track, Transport } from "@scene/player";
   import { untrack } from "svelte";
 
-  import { api, type Production, type ProductionDetail } from "#lib/api.ts";
+  import { api, imageUrl, type Production, type ProductionDetail } from "#lib/api.ts";
   import FileBrowser from "#lib/FileBrowser.svelte";
   import { listKeys } from "#lib/listkeys.ts";
   import Settings from "#lib/Settings.svelte";
@@ -88,6 +88,20 @@
       .finally(() => (loading = false));
   });
 
+  // Pictures' details, kept so that stepping back and forth doesn't wait for them.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
+  const pictureDetails = new Map<string, Promise<ProductionDetail>>();
+  function loadDetail(p: Production): Promise<ProductionDetail> {
+    if (p.primary_kind !== "image") return api.production(p.id);
+    let d = pictureDetails.get(p.id);
+    if (!d) {
+      d = api.production(p.id);
+      pictureDetails.set(p.id, d);
+      d.catch(() => pictureDetails.delete(p.id)); // so it is tried again
+    }
+    return d;
+  }
+
   // Selection is derived from the URL: this runs on click (goto changed ?p), on
   // load/reload (the param is already there), and on back/forward. Ignores a
   // stale response if ?p moved on while the fetch was in flight.
@@ -122,8 +136,7 @@
     ) {
       cueInOrder(compoTracks(prod.compo), toTrack(prod));
     }
-    api
-      .production(id)
+    loadDetail(prod)
       .then((d) => {
         if (selected?.id === id) detail = d;
       })
@@ -268,14 +281,29 @@
     );
     const index = list.findIndex((p) => p.id === cur.id);
     if (index < 0 || list.length < 2) return undefined;
+    const urls = (ps: Production[]) =>
+      ps.flatMap((p) =>
+        p.primary_hash && p.primary_filename ? [imageUrl(p.primary_hash, p.primary_filename)] : [],
+      );
+    const after = list.slice(index + 1, index + 3);
+    const before = list.slice(Math.max(0, index - 2), index).reverse();
     return {
       index,
       total: list.length,
+      pending: detail?.production.id !== cur.id,
+      near: [...after, ...before],
+      ahead: urls(after),
+      behind: urls(before),
       step: (dir: 1 | -1) => {
         const next = list[index + dir];
         if (next) select(next);
       },
     };
+  });
+
+  $effect(() => {
+    if (!gallery || gallery.pending) return;
+    for (const p of gallery.near) loadDetail(p).catch(() => {}); // reported if opened
   });
 
   // ?f as it applies to the production on screen, which can briefly be the one
