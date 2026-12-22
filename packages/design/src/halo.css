@@ -2,33 +2,50 @@
  * halo-design tokens — adopted from the family's canonical
  * `colors_and_type.css` (halo-design skill).
  *
- * Two deliberate deviations from the verbatim file:
+ * Three deliberate deviations from the verbatim file:
  *   1. Dark/light is driven by `data-theme` on <html> (tracker has an explicit
  *      light/dark/auto switch — see src/lib/theme.svelte.ts), NOT by
  *      `@media (prefers-color-scheme)`. tracker is dark-first, so the dark
  *      values are the `:root` default and `[data-theme='light']` overrides.
  *   2. No Google-Fonts `@import` — tracker self-hosts Inter via @fontsource
  *      (the CSP forbids the Google CDN), and uses Amiga TopazPlus for its retro
- *      surfaces instead of Space Grotesk. Values are otherwise the canonical
- *      --halo-* palette (accent #f78f08, the family greys).
+ *      surfaces instead of Space Grotesk.
+ *   3. Light --halo-text-muted is #6b6b6b, not #767676: the scene apps set muted
+ *      text straight on --halo-body, where the family value is under 4.5:1.
  * -------------------------------------------------------------------- */
 
 :root {
+  color-scheme: dark;
+
   /* Colors — dark (tracker default) */
   --halo-body: #0f0f0f;
   --halo-bg-main: #252525;
   --halo-bg-light: #1c1c1c;
-  --halo-text-main: #d6d6d6;
-  --halo-text-muted: #8a8a8a;
-  --halo-text-light: #646464;
-  --halo-border: #1f1f1f;
+  --halo-text-main: #ededed;
+  --halo-text-muted: #9c9c9c;
+  --halo-text-light: #6f6f6f;
+  --halo-border: #3a3a3a;
   --halo-accent: #f78f08; /* the only saturated brand color */
+  --halo-on-accent: #1a1a1a; /* text or an icon ON an accent fill, in both themes */
+  --halo-accent-ink: #f78f08; /* the accent AS text or an icon */
   --halo-accent-bg: rgba(247, 143, 8, 0.2);
   --halo-accent-soft: rgba(247, 143, 8, 0.2);
-  --halo-off-bg: #404040;
-  --halo-error: pink;
-  --halo-connected: #4caf50;
-  --halo-disconnected: #f44336;
+  --halo-off-bg: #4a4a4a;
+
+  /* State, and only state: selected and "on" stay the accent. Each reads as text
+     on every surface and on its own -soft tint. */
+  --halo-danger: #fd8586;
+  --halo-warning: #b2b73e;
+  --halo-success: #68bb87;
+  --halo-info: #5db5d6;
+  --halo-tint: 20%;
+  --halo-danger-soft: color-mix(in srgb, var(--halo-danger) var(--halo-tint), transparent);
+  --halo-warning-soft: color-mix(in srgb, var(--halo-warning) var(--halo-tint), transparent);
+  --halo-success-soft: color-mix(in srgb, var(--halo-success) var(--halo-tint), transparent);
+  --halo-info-soft: color-mix(in srgb, var(--halo-info) var(--halo-tint), transparent);
+  --halo-error: var(--halo-danger);
+  --halo-connected: var(--halo-success);
+  --halo-disconnected: var(--halo-danger);
 
   /* Typography — self-hosted Inter (fontsource registers "Inter Variable"). */
   --halo-font-body: "Inter Variable", "Inter", system-ui, sans-serif;
@@ -76,17 +93,23 @@
 }
 
 :root[data-theme="light"] {
+  color-scheme: light;
   --halo-body: #f0f0f0;
   --halo-bg-main: #ffffff;
   --halo-bg-light: #fbfbfb;
   --halo-text-main: #525252;
-  --halo-text-muted: #a0a0a0;
+  --halo-text-muted: #6b6b6b;
   --halo-text-light: #e9e9e9;
   --halo-border: lightgray;
   --halo-accent-bg: linear-gradient(153deg, rgba(255, 237, 207, 1) 0%, rgba(255, 239, 171, 1) 56%);
   --halo-accent-soft: rgba(247, 143, 8, 0.1);
+  --halo-accent-ink: #9a5806;
   --halo-off-bg: #d9d9d9;
-  --halo-error: tomato;
+  --halo-danger: #c21634;
+  --halo-warning: #666904;
+  --halo-success: #197343;
+  --halo-info: #0a6d8a;
+  --halo-tint: 10%;
   --halo-shadow: rgba(60, 64, 67, 0.3) 0 1px 2px 0, rgba(60, 64, 67, 0.15) 0 2px 6px 2px;
 }
 
@@ -94,10 +117,12 @@
    Only the accent tokens change; the greys stay the family palette. */
 :root[data-accent="purple"] {
   --halo-accent: #a370f0;
+  --halo-accent-ink: #ab7cf2;
   --halo-accent-bg: rgba(163, 112, 240, 0.2);
   --halo-accent-soft: rgba(163, 112, 240, 0.2);
 }
 :root[data-theme="light"][data-accent="purple"] {
   --halo-accent-bg: linear-gradient(153deg, rgba(233, 222, 255, 1) 0%, rgba(224, 214, 250, 1) 56%);
   --halo-accent-soft: rgba(163, 112, 240, 0.12);
+  --halo-accent-ink: #7a3fd1;
 }

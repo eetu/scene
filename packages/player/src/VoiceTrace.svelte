@@ -432,7 +432,7 @@
     opacity: 0.35;
   }
   .modes i.lit {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
     opacity: 1;
   }
   /* Fixed rather than flexed: the strip is as wide as the pane, and a cutoff
@@ -505,7 +505,7 @@
     font-style: normal;
   }
   .flags i.lit {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
 
   .vcell {
@@ -539,7 +539,7 @@
   }
   /* A struck note is the event worth seeing; the continuation dots recede. */
   .note.hit {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
   .wf,
   .adsr,

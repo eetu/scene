@@ -626,10 +626,10 @@
       calc(8px + var(--safe-left, env(safe-area-inset-left, 0px)));
   }
   .err {
-    color: #ff4136;
+    color: var(--halo-danger);
   }
   .warn {
-    color: var(--accent, #f78f08);
+    color: var(--halo-accent-ink);
     font-size: 12px;
   }
   /* Degraded-boot fallback: a clear "reload" affordance instead of leaving the
@@ -641,7 +641,7 @@
     gap: 8px;
     padding: 12px 14px;
     border: 1px solid var(--border);
-    border-left: 3px solid #ff4136;
+    border-left: 3px solid var(--halo-danger);
     border-radius: 8px;
     background: var(--panel);
     color: var(--text);
@@ -658,7 +658,7 @@
     border: 1px solid var(--accent);
     border-radius: 6px;
     background: var(--accent);
-    color: var(--bg);
+    color: var(--halo-on-accent);
     font-size: 12px;
     cursor: pointer;
   }
@@ -692,7 +692,7 @@
     background: var(--accent);
     border-color: var(--accent);
     border-style: solid;
-    color: var(--bg);
+    color: var(--halo-on-accent);
   }
   /* Segmented CPU/machine picker: a label + joined buttons, active one accent-filled. */
   .seg {
@@ -721,7 +721,7 @@
   .bar .seg-btn.on {
     background: var(--accent);
     border-color: var(--accent);
-    color: var(--bg);
+    color: var(--halo-on-accent);
     position: relative;
     z-index: 1;
   }
@@ -729,7 +729,7 @@
   .bar button.rom-need {
     background: var(--accent);
     border-color: var(--accent);
-    color: var(--bg);
+    color: var(--halo-on-accent);
     font-weight: 600;
   }
   .rom-ok {
@@ -751,7 +751,7 @@
     opacity: 0.7;
   }
   .rom-ok .rom-del:hover {
-    color: #ff4136;
+    color: var(--halo-danger);
     opacity: 1;
   }
   .screen {

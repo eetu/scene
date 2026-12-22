@@ -550,6 +550,7 @@ function ensurePlayer(kind: EngineKind = "module"): Promise<void> {
       /* engine init failed; surfaced by awaiters */
     });
   player.onProgress((d: ProgressMsg) => {
+    if (!playback.playing) return; // a late frame from a track that was just stopped
     consecutiveErrors = 0; // a frame arrived → this track plays; clear the skip guard
     lastProgressAt = performance.now(); // a frame landed → the render is alive (stall detector)
     hiddenWhilePaused = false; // …so the context is proven alive — clear the suspect flag
@@ -567,6 +568,7 @@ function ensurePlayer(kind: EngineKind = "module"): Promise<void> {
     syncPosition();
   });
   player.onMetadata((meta: Meta) => {
+    if (!playback.playing) return; // a stopped track's metadata must not land on the cued one
     player.setRepeatCount(playback.repeat ? -1 : 0);
     applyMeta(meta); // song/duration/mutes + save + OS Now Playing
     // After a recreate-on-stall reload, seek back to where playback stalled.
@@ -795,6 +797,10 @@ export async function playTrack(track: Track) {
     // to load, so bail instead of throwing an unhandled rejection out of playTrack.
     return;
   }
+  // Another track was selected, or playback stopped, while the engine came up.
+  if (pendingTrack !== track || !playback.playing) return;
+  // The worklet's pause flag outlives a track change.
+  syncEnginePause();
   // Move output onto the media element (best-effort) so it survives the page
   // being backgrounded / the screen locking. Triggered from the play gesture.
   void routeAudioToElement();
@@ -902,9 +908,14 @@ export function cueRefs(refs: QueueRef[], index: number, track: Track) {
 }
 
 function cueTrack(track: Track) {
+  if (player) player.stop(); // the previous track must not play on under the new one
+  pauseMediaElement();
+  resetJam();
+  resumeSeek = null;
   resetForTrack(track);
   rollNext(); // so next/prev + a later prefetch have a target
   transport.send({ type: "CUE" }); // → cued.decoding; the decode actor fills in the song
+  syncNowPlaying();
 }
 
 /** Pre-roll the next queue index. Sequential → +1 (null at the end). Shuffle →
@@ -1000,8 +1011,18 @@ export function transportToggle() {
     seqToggle();
     return;
   }
-  if (!playback.playing) void playTrack(playback.current);
-  else togglePause();
+  if (!playback.playing) {
+    // A cued track can be scrubbed before it has ever played; start from there.
+    const cued = transport.getSnapshot().matches("cued");
+    resumeSeek = cued && playback.position > 0 ? playback.position : null;
+    void playTrack(playback.current);
+  } else togglePause();
+}
+
+/** Put the worklet's pause flag where the transport says it is. */
+function syncEnginePause() {
+  if (playback.paused) player.pause();
+  else player.unpause();
 }
 
 export function togglePause() {
@@ -1024,8 +1045,8 @@ export function togglePause() {
     void recreateEngine();
     return;
   }
-  player.togglePause();
   transport.send({ type: "TOGGLE" }); // playing ⇄ paused; the subscription flips playback.paused
+  syncEnginePause();
   if (playback.paused) {
     // Pause the routed <audio> too. Once output is moved to it, that element is
     // the only sink — the worklet going silent doesn't pause the element, so it

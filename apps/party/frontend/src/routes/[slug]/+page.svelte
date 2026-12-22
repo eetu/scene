@@ -17,14 +17,7 @@
     X,
   } from "@lucide/svelte";
   import { trapFocus } from "@scene/design";
-  import {
-    cueInOrder,
-    playback,
-    playInOrder,
-    stop as stopPlayback,
-    type Track,
-    Transport,
-  } from "@scene/player";
+  import { cueInOrder, playback, stop as stopPlayback, type Track, Transport } from "@scene/player";
   import { untrack } from "svelte";
 
   import { api, type Production, type ProductionDetail } from "#lib/api.ts";
@@ -109,24 +102,25 @@
     if (selected?.id === id) return; // already loaded — don't refetch
     const prod = prods.find((x) => x.id === id);
     if (!prod) return;
+    // Between two pictures, keep the old one up until the new one's files arrive,
+    // so the viewer (and its fullscreen) stays mounted.
+    if (selected?.primary_kind !== "image" || prod.primary_kind !== "image") detail = null;
     selected = prod;
-    detail = null;
     // On a phone, slide the catalog drawer away so the detail fills the screen.
     if (isMobile) navOpen = false;
     // Reveal it in the catalog (cards are collapsed by default; unranked
     // entries hide behind "+N more").
     open[prod.compo] = true;
     if (prod.rank == null) showRest[prod.compo] = true;
-    // Music: cue the track (stopped) so the transport renders even on a reload
-    // restore — otherwise `{#if playback.current}` hides the controls. Skip if
-    // it's already current (a click played it, or next/prev advanced to it), so
-    // we don't reset live playback.
+    // Music: cue the song, stopped — like a demo, it starts when you press play.
+    // Its compo is the queue, so playback runs on down the list. Reopening the
+    // song that is already playing leaves it alone.
     if (
       prod.primary_kind === "music" &&
       prod.primary_hash &&
-      playback.current?.hash !== prod.primary_hash
+      (playback.current?.hash !== prod.primary_hash || !playback.playing)
     ) {
-      cueInOrder(musicTracks, toTrack(prod));
+      cueInOrder(compoTracks(prod.compo), toTrack(prod));
     }
     api
       .production(id)
@@ -134,19 +128,24 @@
         if (selected?.id === id) detail = d;
       })
       .catch((e) => {
-        if (selected?.id === id) error = String(e);
+        if (selected?.id !== id) return;
+        error = String(e);
+        detail = null;
       });
   });
 
-  // Follow the player: when next/prev/auto-advance changes the current track,
-  // move the catalog selection + URL to match. Depend ONLY on playback.current
-  // — `pid` is read untracked, so an explicit unselect (which clears ?p but
-  // leaves the track playing) doesn't re-trigger this and re-select it.
+  // When the queue moves on to another song, take the detail view with it — but
+  // only if it was showing the song that just gave way.
+  let followed: string | null = null;
   $effect(() => {
-    const cur = playback.current;
-    if (!cur || prods.length === 0) return;
-    const prod = prods.find((p) => p.primary_hash === cur.hash);
-    if (prod && prod.id !== untrack(() => pid)) nav({ p: prod.id, f: null });
+    const hash = playback.current?.hash ?? null;
+    untrack(() => {
+      const viewing = followed != null && selected?.primary_hash === followed;
+      followed = hash;
+      if (!viewing || !hash || selected?.primary_hash === hash) return;
+      const prod = prods.find((p) => p.primary_hash === hash && p.compo === selected?.compo);
+      if (prod) nav({ p: prod.id, f: null });
+    });
   });
 
   // Catalog search: filters productions by title / group / compo. While a query
@@ -198,16 +197,24 @@
     );
   });
 
-  // The transport's title doubles as "jump to what's playing": select the
-  // production whose primary is the current track, opening its player view.
-  function openPlayingView() {
+  // The transport's title doubles as "jump to the loaded song": select its
+  // production, opening its player view. Offered only when that view isn't
+  // already on screen, and only for a song from this party.
+  const loadedProd = $derived.by(() => {
     const cur = playback.current;
-    if (!cur) return;
-    const prod = prods.find((p) => p.primary_hash === cur.hash);
-    if (prod) {
-      nav({ p: prod.id, f: null });
-      if (isMobile) navOpen = false;
-    }
+    return cur ? prods.find((p) => p.primary_hash === cur.hash) : undefined;
+  });
+  const viewingLoaded = $derived.by(() => {
+    if (!loadedProd || selected?.primary_hash !== loadedProd.primary_hash) return false;
+    if (isMobile && navOpen) return false;
+    if (!fileParam) return true;
+    const file = detail?.files.find((f) => f.rel_path === fileParam);
+    return !file || file.hash === loadedProd.primary_hash;
+  });
+  function openPlayingView() {
+    if (!loadedProd) return;
+    nav({ p: loadedProd.id, f: null });
+    if (isMobile) navOpen = false;
   }
 
   // Collapsible category cards, closed by default — the left panel is a scannable
@@ -236,18 +243,51 @@
     };
   }
 
-  const musicTracks = $derived(
-    prods.filter((p) => p.primary_kind === "music" && p.primary_hash).map(toTrack),
-  );
+  /** A compo in list order: ranked entries by placing, then the unranked. */
+  function inListOrder(entries: Production[]): Production[] {
+    const ranked = entries
+      .filter((e) => e.rank != null)
+      .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
+    return [...ranked, ...entries.filter((e) => e.rank == null)];
+  }
+
+  /** A compo's songs in list order, whatever the search box or "+N more" hides. */
+  function compoTracks(compo: string): Track[] {
+    return inListOrder(prods.filter((p) => p.compo === compo))
+      .filter((p) => p.primary_kind === "music" && p.primary_hash)
+      .map(toTrack);
+  }
+
+  // The pictures in the selected one's compo, for stepping through from the
+  // viewer. None when it is the only one.
+  const gallery = $derived.by(() => {
+    const cur = selected;
+    if (cur?.primary_kind !== "image") return undefined;
+    const list = inListOrder(prods.filter((p) => p.compo === cur.compo)).filter(
+      (p) => p.primary_kind === "image" && p.primary_hash,
+    );
+    const index = list.findIndex((p) => p.id === cur.id);
+    if (index < 0 || list.length < 2) return undefined;
+    return {
+      index,
+      total: list.length,
+      step: (dir: 1 | -1) => {
+        const next = list[index + dir];
+        if (next) select(next);
+      },
+    };
+  });
+
+  // ?f as it applies to the production on screen, which can briefly be the one
+  // before the URL's (see the selection effect).
+  let shownFile = $state<string | null>(null);
+  $effect.pre(() => {
+    if (!detail || detail.production.id === pid) shownFile = fileParam;
+  });
 
   function select(p: Production) {
     // Write the selection to the URL; the effect above reacts and loads detail.
     nav({ p: p.id, f: null });
-    // Autoplay only on an explicit click (a user gesture) — never on URL
-    // restore, where the browser would block audio anyway.
-    if (p.primary_kind === "music" && p.primary_hash) {
-      void playInOrder(musicTracks, toTrack(p));
-    }
   }
 
   function clearSelection() {
@@ -325,12 +365,10 @@
               <span class="catcount">{entries.length}</span>
             </button>
             {#if isOpen}
-              {@const ranked = entries
-                .filter((e) => e.rank != null)
-                .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))}
-              {@const rest = entries.filter((e) => e.rank == null)}
-              {@const list =
-                q || showRest[compo] || ranked.length === 0 ? [...ranked, ...rest] : ranked}
+              {@const all = inListOrder(entries)}
+              {@const ranked = all.filter((e) => e.rank != null)}
+              {@const rest = all.filter((e) => e.rank == null)}
+              {@const list = q || showRest[compo] || ranked.length === 0 ? all : ranked}
               <ul use:listKeys>
                 {#each list as p (p.id)}
                   <li>
@@ -379,8 +417,7 @@
           <div class="dhead-info">
             <h2>{prod.title ?? "(untitled)"}</h2>
             <p class="credit">
-              {#if prod.group}{prod.group} ·
-              {/if}{prod.compo}
+              {prod.group ? `${prod.group} · ` : ""}{prod.compo}
               {#if prod.rank}· #{prod.rank}{/if}
               {#if prod.points != null}· {prod.points} pts{/if}
             </p>
@@ -405,13 +442,14 @@
         {#if detail}
           <FileBrowser
             files={detail.files}
-            primary={prod.primary_hash}
-            platform={prod.platform}
-            prodId={prod.id}
+            primary={detail.production.primary_hash}
+            platform={detail.production.platform}
+            prodId={detail.production.id}
+            {gallery}
             {kickstart}
             {kickstartA500}
             {kickstartA4000}
-            initialFile={fileParam}
+            initialFile={shownFile}
             onfile={(relPath) => nav({ f: relPath })}
           />
         {/if}
@@ -444,17 +482,23 @@
           <dd>toggle this help</dd>
           <dt><kbd>Esc</kbd></dt>
           <dd>close this dialog</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt>
+          <dd>previous / next picture (or swipe)</dd>
+          <dt><kbd>F</kbd></dt>
+          <dd>picture fullscreen</dd>
         </dl>
         <ul class="tips">
           <li>Click a production to open it — its main file opens automatically.</li>
           <li>Pick other files (screenshots, NFO) from the list beside the viewer.</li>
+          <li>Right-click a file, or hold it on a touch screen, to download it.</li>
           <li>
             For DOS / Amiga / C64 entries, press <strong>Launch</strong> to run the emulator, then click
             the screen and type — many demos wait for a keypress.
           </li>
           <li>
-            Click the <strong>now-playing title</strong> in the bar to jump back to what's playing.
+            Click the <strong>now-playing title</strong> in the bar to jump back to the loaded song.
           </li>
+          <li>A song starts when you press play, then its category plays on down the list.</li>
           <li>Click the party name (top-left) to return to all parties.</li>
           <li>Search filters productions by title, group, or compo.</li>
         </ul>
@@ -463,7 +507,12 @@
   {/if}
 
   <div class="musicbar">
-    <Transport onOpenView={openPlayingView} showPos={false} />
+    <Transport
+      onOpenView={loadedProd && !viewingLoaded ? openPlayingView : undefined}
+      showPos={false}
+      stepControls={playback.queueLength > 1}
+      shuffleControl={false}
+    />
   </div>
 </main>
 
@@ -489,7 +538,7 @@
     padding: 0;
   }
   .navtoggle:hover {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
   .title {
     margin: 0;
@@ -669,15 +718,15 @@
   .catalog ul button:hover {
     background: var(--panel-hi);
   }
-  .catalog ul button.sel {
-    background: var(--accent-dim);
-  }
-
   .catalog ul button.playing {
     box-shadow: inset 2px 0 0 var(--accent);
   }
   .catalog ul button.playing .name {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
+  }
+  .catalog ul button.sel {
+    background: var(--accent-dim);
+    box-shadow: inset 0 0 0 1px var(--accent);
   }
   .searchbar {
     display: flex;
@@ -709,7 +758,7 @@
     cursor: pointer;
   }
   .clearq:hover {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
   .noresults {
     color: var(--muted);
@@ -728,7 +777,7 @@
   }
   .more:hover {
     background: var(--panel-hi);
-    color: var(--accent);
+    color: var(--text);
   }
   .rank {
     flex: 0 0 22px;
@@ -749,9 +798,13 @@
     color: var(--muted);
     font-size: 11px;
   }
+  /* Muted text is too faint on a tinted row. */
+  .catalog ul button:is(:hover, .sel) :is(.rank, .pts) {
+    color: var(--text);
+  }
   /* Ranked but never archived — shown for completeness, not playable. */
   .catalog ul button.missing {
-    opacity: 0.5;
+    opacity: 0.65;
     cursor: default;
   }
   .tag {
@@ -796,7 +849,7 @@
   }
   .unselect:hover {
     border-color: var(--accent);
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
   .dhead h2 {
     margin: 0;
@@ -813,7 +866,7 @@
     margin: 0;
   }
   .error {
-    color: #ff4136;
+    color: var(--halo-danger);
     padding: 0 20px;
   }
   .loading {

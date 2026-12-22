@@ -221,7 +221,7 @@
     cursor: pointer;
   }
   .tabs button.on {
-    color: var(--bg);
+    color: var(--halo-on-accent);
     background: var(--accent);
     border-color: var(--accent);
   }
@@ -260,11 +260,11 @@
     border: 1px solid var(--border);
     border-radius: 4px;
     background: var(--panel-hi);
-    color: var(--muted);
+    color: var(--text);
     cursor: pointer;
   }
   .vizpick button.on {
-    color: var(--bg);
+    color: var(--halo-on-accent);
     background: var(--accent);
     border-color: var(--accent);
   }

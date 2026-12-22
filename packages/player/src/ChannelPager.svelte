@@ -77,6 +77,6 @@
     transform: scaleY(2.4);
   }
   .chev:hover {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
 </style>

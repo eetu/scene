@@ -2,14 +2,13 @@
   // Generic file browser: a list of a production's files on the left, a single
   // viewer pane on the right that dispatches on the file's kind/MIME — runnable
   // exe → DOS (js-dos), disk image → C64/Amiga (EmulatorJS), module → the
-  // libopenmpt music player, text → NfoView, native image → canvas, native
+  // libopenmpt music player, text → NfoView, image → ImageViewer, native
   // video → <video>, and a download card for everything else. The "star" of a
   // production (its primary file) is selected by default, so a demo opens
   // straight into the emulator and a graphics entry into the image — one
   // consistent layout for every production type.
   import {
     ChevronDown,
-    ChevronLeft,
     ChevronRight,
     Download,
     File,
@@ -21,11 +20,12 @@
     Music,
     PanelLeft,
   } from "@lucide/svelte";
+  import { contextMenu, type MenuSpec } from "@scene/design";
 
   import { assetUrl, bundleUrl, diskUrl, fileUrl, type ProductionFile } from "./api";
   import EjsEmulator from "./EjsEmulator.svelte";
   import Emulator from "./Emulator.svelte";
-  import ImageCanvas from "./ImageCanvas.svelte";
+  import ImageViewer from "./ImageViewer.svelte";
   import { listKeys } from "./listkeys";
   import MusicPlayer from "./MusicPlayer.svelte";
   import NfoView from "./NfoView.svelte";
@@ -40,6 +40,7 @@
     kickstartA4000 = null,
     initialFile = null,
     onfile,
+    gallery,
   }: {
     files: ProductionFile[];
     primary?: string | null;
@@ -53,6 +54,9 @@
     initialFile?: string | null;
     /** Called when the user picks a file, so the URL can reflect it. */
     onfile?: (relPath: string) => void;
+    /** Where this production sits in its category. When given, the image tools
+     *  step through the category instead of this production's own images. */
+    gallery?: { index: number; total: number; step: (dir: 1 | -1) => void };
   } = $props();
 
   const NATIVE_IMG = new Set(["image/gif", "image/jpeg", "image/png", "image/bmp"]);
@@ -155,21 +159,19 @@
 
   // Keyed/selected by rel_path, not hash — duplicate files (identical bytes)
   // share a content hash, which would collide as an {#each} key.
-  let selectedPath = $state<string | null>(null);
-  // Default to the production's primary file (the star), so a demo opens on its
-  // emulator and a graphics entry on its image; else the first showable file,
-  // else the first file.
-  $effect(() => {
-    // Re-pick a default whenever the file set changes (i.e. a different
-    // production). Honour the URL-provided `initialFile` if it's valid for this
-    // set; else primary first (it may be a hidden .support disk — that's the
-    // point), then the first showable visible file, else the first visible file.
-    // This is the auto-default path — it must NOT call onfile (no URL write);
-    // only an explicit user pick does.
+  //
+  // The default is re-picked whenever the file set changes (i.e. a different
+  // production). Honour the URL-provided `initialFile` if it's valid for this
+  // set; else primary first (it may be a hidden .support disk — that's the
+  // point), then the first showable visible file, else the first visible file.
+  // Derived rather than set from an effect, so there is no moment without a
+  // selection: that would unmount the image viewer and drop out of fullscreen.
+  // The auto-default must NOT call onfile (no URL write); only a user pick does.
+  let selectedPath = $derived.by(() => {
     const pre = initialFile && files.some((f) => f.rel_path === initialFile) ? initialFile : null;
     const prim = files.find((f) => f.hash === primary);
     const show = visible.find(showable);
-    selectedPath = pre ?? (prim ?? show ?? visible[0] ?? files[0])?.rel_path ?? null;
+    return pre ?? (prim ?? show ?? visible[0] ?? files[0])?.rel_path ?? null;
   });
 
   function pick(relPath: string) {
@@ -178,38 +180,53 @@
   }
   const selected = $derived(files.find((f) => f.rel_path === selectedPath) ?? null);
 
-  // Gallery navigation for images: step through the visible image files with the
-  // arrow keys / on-image chevrons (a graphics-viewer convenience).
+  // Image stepping, by the viewer's tools, arrow keys and swipes: through the
+  // category when the host supplies one (stopping at its ends), else around this
+  // production's own images.
   const images = $derived(visible.filter((f) => f.mime.startsWith("image/")));
   const imgIndex = $derived(images.findIndex((f) => f.rel_path === selectedPath));
-  function stepImage(dir: number) {
-    if (images.length < 2 || imgIndex < 0) return;
+  function stepOwn(dir: number) {
     pick(images[(imgIndex + dir + images.length) % images.length].rel_path);
-    pokeControls();
   }
-  // On-image controls auto-hide when the pointer is idle, reveal on movement.
-  let ctrlHot = $state(false);
-  let hideTimer: ReturnType<typeof setTimeout> | null = null;
-  function pokeControls() {
-    ctrlHot = true;
-    if (hideTimer) clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => (ctrlHot = false), 2000);
-  }
-  function onWinKey(e: KeyboardEvent) {
-    const t = e.target as HTMLElement | null;
-    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-    if (!selected || !selected.mime.startsWith("image/")) return;
-    if (e.key === "ArrowRight") {
-      stepImage(1);
-      e.preventDefault();
-    } else if (e.key === "ArrowLeft") {
-      stepImage(-1);
-      e.preventDefault();
+  const nav = $derived.by(() => {
+    if (gallery) {
+      const { index, total, step } = gallery;
+      return {
+        label: `${index + 1} / ${total}`,
+        prev: index > 0 ? () => step(-1) : undefined,
+        next: index + 1 < total ? () => step(1) : undefined,
+      };
     }
+    if (images.length < 2 || imgIndex < 0) return { label: "" };
+    return {
+      label: `${imgIndex + 1} / ${images.length}`,
+      prev: () => stepOwn(-1),
+      next: () => stepOwn(1),
+    };
+  });
+
+  function download(f: ProductionFile) {
+    const a = document.createElement("a");
+    a.href = fileUrl(f.hash);
+    a.download = f.filename;
+    a.click();
   }
-  // Emulator + music player manage their own size and should fill the pane (no
-  // inner scroll); text/images keep the scrollable, padded pane.
-  const fills = $derived(selected ? runnable(selected) || selected.kind === "music" : false);
+  function fileMenu(f: ProductionFile): MenuSpec {
+    return {
+      title: f.filename,
+      items: [
+        { label: "Open", run: () => pick(f.rel_path) },
+        { label: "Download", hint: fmtBytes(f.size), run: () => download(f) },
+      ],
+    };
+  }
+
+  // The emulator, music player and image viewer manage their own size and fill the
+  // pane (no inner scroll); text keeps the scrollable, padded pane.
+  const isImage = $derived(!!selected && selected.mime.startsWith("image/") && !asText(selected));
+  const fills = $derived(
+    !!selected && (runnable(selected) || selected.kind === "music" || isImage),
+  );
 
   // The file list is a collapsible drawer — hide it to give the content (player /
   // emulator / image) the full width.
@@ -230,8 +247,6 @@
     return `${(n / 1024 / 1024).toFixed(1)} MB`;
   }
 </script>
-
-<svelte:window onkeydown={onWinKey} />
 
 <div class="browser">
   <div class="bhead">
@@ -273,6 +288,7 @@
                 style="padding-left: {6 + depth * 13}px"
                 onclick={() => pick(f.rel_path)}
                 onfocus={() => pick(f.rel_path)}
+                use:contextMenu={() => fileMenu(f)}
               >
                 {#key f.hash}
                   {@const Icon = iconFor(f)}
@@ -287,7 +303,7 @@
       </ul>
     </div>
 
-    <div class="view" class:fill={fills}>
+    <div class="view" class:fill={fills} class:bleed={isImage}>
       {#if !selected}
         <p class="muted">No file selected.</p>
       {:else if selected.kind === "exe" && platform === "pc"}
@@ -322,47 +338,18 @@
       {:else if asText(selected)}
         <NfoView hash={selected.hash} />
       {:else if selected.mime.startsWith("image/")}
-        <!-- Native formats stream raw; others are transcoded to PNG on demand.
-             Arrow keys / on-image chevrons step through the gallery; the chevrons
-             auto-hide when the pointer is idle. -->
-        <div
-          class="imgwrap"
-          class:show-ctrl={ctrlHot}
-          role="group"
-          aria-label="image viewer"
-          onmousemove={pokeControls}
-        >
-          <!-- No {#key} — ImageCanvas redraws on src change (and its fullscreen
-               <img> is reactive), so stepping the gallery updates in place and
-               keeps fullscreen open. -->
-          <ImageCanvas
-            src={NATIVE_IMG.has(selected.mime)
-              ? fileUrl(selected.hash)
-              : assetUrl(selected.hash, "png")}
-            alt={selected.filename}
-            onprev={images.length > 1 ? () => stepImage(-1) : undefined}
-            onnext={images.length > 1 ? () => stepImage(1) : undefined}
-            navLabel={images.length > 1 ? `${imgIndex + 1} / ${images.length}` : ""}
-          />
-          {#if images.length > 1}
-            <button
-              class="imgnav prev"
-              aria-label="previous image"
-              onclick={(e) => (e.stopPropagation(), stepImage(-1))}
-            >
-              <ChevronLeft size={30} />
-            </button>
-            <button
-              class="imgnav next"
-              aria-label="next image"
-              onclick={(e) => (e.stopPropagation(), stepImage(1))}
-            >
-              <ChevronRight size={30} />
-            </button>
-            <span class="imgcount">{imgIndex + 1} / {images.length}</span>
-          {/if}
-        </div>
-        <a class="dl sub" href={fileUrl(selected.hash)} download><Download size={13} /> Original</a>
+        <!-- Native formats stream raw; others are transcoded to PNG on demand. No
+             {#key}: the viewer stays mounted across images, which is what keeps
+             fullscreen open while stepping. -->
+        <ImageViewer
+          src={NATIVE_IMG.has(selected.mime)
+            ? fileUrl(selected.hash)
+            : assetUrl(selected.hash, "png")}
+          alt={selected.filename}
+          onprev={nav.prev}
+          onnext={nav.next}
+          navLabel={nav.label}
+        />
       {:else if selected.mime.startsWith("video/")}
         <!-- svelte-ignore a11y_media_has_caption -->
         <video
@@ -372,7 +359,6 @@
             : assetUrl(selected.hash, "mp4")}
           controls
         ></video>
-        <a class="dl sub" href={fileUrl(selected.hash)} download><Download size={13} /> Original</a>
       {:else}
         {@const Icon = iconFor(selected)}
         <div class="ph">
@@ -486,10 +472,14 @@
   }
   .list button.sel {
     background: var(--accent-dim);
+    box-shadow: inset 0 0 0 1px var(--accent);
   }
   /* Folder rows: the chevron + folder glyph, muted so files read as the leaves. */
   .list button.dir {
     color: var(--muted);
+  }
+  .list button.dir:hover {
+    color: var(--text);
   }
   .list button.dir :global(svg:first-child) {
     flex: 0 0 auto;
@@ -506,77 +496,28 @@
     font-size: 11px;
     white-space: nowrap;
   }
+  /* Muted text is too faint on a tinted row. */
+  .list button:is(:hover, .sel) .fs {
+    color: var(--text);
+  }
   .view {
     padding: 14px;
     overflow: auto;
     min-height: 0;
   }
-  /* Emulator + music player fill the pane (their own height:100%): no scroll. */
+  /* Emulator, music player and images fill the pane (their own height:100%): no scroll. */
   .view.fill {
     overflow: hidden;
+  }
+  /* Edge to edge, so the image tools rise from the pane's own bottom edge. */
+  .view.bleed {
+    padding: 0;
   }
   .vid {
     width: 100%;
     max-height: 65vh;
     background: #000;
     border-radius: 6px;
-  }
-  /* Gallery viewer: image + on-image prev/next chevrons that fade in on pointer
-     movement and fade out when idle (.show-ctrl, toggled by pokeControls). */
-  .imgwrap {
-    position: relative;
-    display: inline-block;
-    max-width: 100%;
-    line-height: 0;
-  }
-  .imgnav,
-  .imgcount {
-    position: absolute;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    pointer-events: none;
-  }
-  .imgwrap.show-ctrl .imgnav,
-  .imgwrap.show-ctrl .imgcount {
-    opacity: 1;
-  }
-  .imgwrap.show-ctrl .imgnav {
-    pointer-events: auto;
-  }
-  .imgnav {
-    top: 50%;
-    transform: translateY(-50%);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: none;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.5);
-    color: #fff;
-    cursor: pointer;
-  }
-  .imgnav:hover {
-    background: rgba(0, 0, 0, 0.72);
-  }
-  .imgnav.prev {
-    left: 8px;
-  }
-  .imgnav.next {
-    right: 8px;
-  }
-  .imgcount {
-    bottom: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.55);
-    color: #fff;
-    font-size: 12px;
-    font-family: var(--font-mono-retro, ui-monospace, monospace);
-    line-height: 1.4;
   }
   .ph {
     display: grid;
@@ -597,13 +538,8 @@
     padding: 7px 12px;
     border: 1px solid var(--accent);
     border-radius: 6px;
-    color: var(--accent);
+    color: var(--halo-accent-ink);
     text-decoration: none;
-  }
-  .dl.sub {
-    margin-top: 10px;
-    padding: 4px 9px;
-    font-size: 12px;
   }
   .muted {
     color: var(--muted);

@@ -13,9 +13,8 @@
   //
   // Cadence is the whole design constraint. A flap falls in `flipMs` and a run costs
   // a fall per flap, so a module that has to cross the drum takes flipMs × drum
-  // length — ~2.9s here. Lines therefore change every few *beats*, not every frame:
-  // the board is always mid-cascade for about half its life, which is exactly the
-  // effect. Anything faster just smears.
+  // length — ~1.6s here. Lines therefore change every few *bars*, not every frame, so
+  // each cascade settles and can be read before the next one starts.
   import { onMount } from "svelte";
   import { ChevronDown, ChevronUp } from "@lucide/svelte";
 
@@ -39,7 +38,7 @@
   // The scrollbar column's own drum: blank, groove, thumb, and the two end arrows. Five
   // flaps — the shortest drum on the board, which is what real installations used for
   // their fast-changing fields, and it keeps a thumb move to a four-step wrap at worst
-  // (~220ms).
+  // (~120ms).
   //
   // The groove matters. Left blank, the unlit track showed nothing and the thumb floated
   // with no indication of how far it could travel — which is most of what a scrollbar is
@@ -53,17 +52,16 @@
   // The groove is hardware, not signal: a neutral dim grey rather than the theme accent,
   // so the thumb riding in it is the thing that reads.
   const TRACK_INK = "#5c5c6a";
-  // Shorter than the 90ms default: at 90 a worst-case wrap across the 53-flap Nordic
-  // drum is ~4.8s, which would still be running when the next line is due.
-  const FLIP_MS = 55;
+  // A worst-case wrap across the 53-flap Nordic drum is ~1.6s at this speed. Both speeds
+  // stay above one 60Hz frame (~17ms): below that, flaps are skipped rather than seen to
+  // fall.
+  const FLIP_MS = 30;
   // The queue face flips faster. A departures board changes a whole column of fields at
-  // once when the queue moves, and at 55ms that cascade outlasts the second-tick that
-  // follows it; at 32ms it lands well inside. The text face keeps the slower, heavier
-  // fall — there the weight IS the effect, and nothing needs to keep up with a clock.
-  const FLIP_MS_QUEUE = 32;
+  // once when the queue moves, and the elapsed time ticks every second on top of that.
+  const FLIP_MS_QUEUE = 20;
   // Hold a line for this many beats, so the board turns *with* the music. Eight bars —
   // ~15s at 125bpm. Scrolling by a line re-targets EVERY module (row i takes row i+1's
-  // text), so each step costs a full cascade: ~1.5s typical, 2.9s worst case, and the
+  // text), so each step costs a full cascade: ~0.8s typical, 1.6s worst case, and the
   // hold has to be long enough for the text to resolve and be read between turns.
   const BEATS_PER_LINE = 32;
   // …but never sit still longer than this, for modules whose beat tick is sparse.
@@ -172,7 +170,7 @@
         // löylynlyömä; and 1.6.0's added punctuation — ( ) @ , ' & + — which is most of
         // what module text is made of, from "don't touch my things" through "(c) 1994"
         // to the email addresses sceners left in their sample slots. On the alnum drum
-        // all of that blanks out. The 13 extra flaps cost ~700ms on a worst-case wrap,
+        // all of that blanks out. The 13 extra flaps cost ~400ms on a worst-case wrap,
         // which the cadence below absorbs easily.
         charset: DRUM_NORDIC,
         // Last column is the scrollbar. A zone rather than a second canvas so it flips
