@@ -14,7 +14,7 @@ first, then each app's deltas.
 ## Tokens
 
 halo-design is adopted, consumed as the shared workspace package **`@scene/design`**
-(`packages/design/src/halo.css` — the canonical `--halo-*` palette). Two
+(`packages/design/src/halo.css` — the canonical `--halo-*` palette). Three
 deliberate deviations from the verbatim family file:
 
 - **Dark-first, `data-theme`-driven.** Dark values are the `:root` default and
@@ -23,6 +23,13 @@ deliberate deviations from the verbatim family file:
 - **No Google-Fonts CDN.** The CSP forbids it, so Inter is self-hosted via
   `@fontsource`, and the retro surfaces use Amiga/DOS bitmap fonts instead of
   Space Grotesk.
+- **Darker light-theme `--halo-text-muted`** (`#6b6b6b`). Scene sets muted text
+  straight on `--halo-body`, where the family's `#767676` is under 4.5:1.
+
+Reading rules: the accent as text is `--halo-accent-ink`, text on an accent fill
+is `--halo-on-accent`. A selected row is `--accent-dim` plus a 1px accent ring;
+on it, on a hovered row and on `--panel-hi`, secondary text goes to `--text`,
+because `--muted` is too faint there.
 
 Otherwise it's the canonical palette (accent `#f78f08`, the family greys). Each
 app's `+layout.svelte` maps its local app tokens (`--bg` / `--panel` / `--accent`

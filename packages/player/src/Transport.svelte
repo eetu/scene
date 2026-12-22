@@ -34,12 +34,18 @@
   let {
     onOpenView,
     showPos = true,
+    stepControls = true,
+    shuffleControl = true,
   }: {
     /** If given, the title/artist becomes a button that calls this (e.g. open a
      *  full-screen pattern view). Otherwise it's static text. */
     onOpenView?: () => void;
     /** Show the order/pattern/row teaser (hidden on narrow screens anyway). */
     showPos?: boolean;
+    /** Show prev/next. */
+    stepControls?: boolean;
+    /** Show shuffle. */
+    shuffleControl?: boolean;
   } = $props();
 
   const hasPrev = $derived(playback.queueIndex > 0);
@@ -130,9 +136,11 @@
       <div class="seek-head" style:left="{pct}%"></div>
     </div>
     <div class="t-controls">
-      <button class="t-btn" onclick={playPrev} disabled={!hasPrev} aria-label="previous">
-        <SkipBack size={16} />
-      </button>
+      {#if stepControls}
+        <button class="t-btn" onclick={playPrev} disabled={!hasPrev} aria-label="previous">
+          <SkipBack size={16} />
+        </button>
+      {/if}
       <button
         class="t-btn t-play"
         onclick={transportToggle}
@@ -140,9 +148,11 @@
       >
         {#if playActive}<Pause size={16} />{:else}<Play size={16} />{/if}
       </button>
-      <button class="t-btn" onclick={playNext} disabled={!hasNext} aria-label="next">
-        <SkipForward size={16} />
-      </button>
+      {#if stepControls}
+        <button class="t-btn" onclick={playNext} disabled={!hasNext} aria-label="next">
+          <SkipForward size={16} />
+        </button>
+      {/if}
       {#if onOpenView}
         <button
           class="t-info t-info-btn"
@@ -162,15 +172,17 @@
           {@render trackMeta(playback.current)}
         </div>
       {/if}
-      <button
-        class="t-btn t-mode"
-        class:on={playback.shuffle}
-        onclick={toggleShuffle}
-        aria-label="shuffle"
-        title="shuffle"
-      >
-        <Shuffle size={16} />
-      </button>
+      {#if shuffleControl}
+        <button
+          class="t-btn t-mode"
+          class:on={playback.shuffle}
+          onclick={toggleShuffle}
+          aria-label="shuffle"
+          title="shuffle"
+        >
+          <Shuffle size={16} />
+        </button>
+      {/if}
       <button
         class="t-btn t-mode"
         class:on={playback.repeat}
@@ -323,7 +335,7 @@
     background: var(--panel-hi);
     border: 1px solid var(--border);
     border-radius: 4px;
-    color: var(--accent);
+    color: var(--halo-accent-ink);
     cursor: pointer;
     font: inherit;
   }
@@ -332,13 +344,13 @@
     cursor: default;
   }
   .t-btn.on {
-    color: var(--bg);
+    color: var(--halo-on-accent);
     background: var(--accent);
     border-color: var(--accent);
   }
   /* Play/pause is the primary control — accent-filled and a touch wider. */
   .t-play {
-    color: var(--bg);
+    color: var(--halo-on-accent);
     background: var(--accent);
     border-color: var(--accent);
     min-width: 48px;
@@ -351,7 +363,7 @@
     color: var(--muted);
   }
   .t-mode.on {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
     background: none;
     border-color: transparent;
   }
@@ -392,7 +404,7 @@
     text-transform: lowercase;
     letter-spacing: 0.02em;
     background: var(--panel-hi);
-    color: var(--muted);
+    color: var(--text);
     border: 0;
     cursor: pointer;
   }
@@ -400,11 +412,11 @@
     border-left: 1px solid var(--border);
   }
   .t-seg button.on {
-    color: var(--bg);
+    color: var(--halo-on-accent);
     background: var(--accent);
   }
   .t-seg button:not(.on):hover {
-    color: var(--text);
+    color: var(--halo-accent-ink);
   }
   .t-btn :global(svg) {
     display: block;
@@ -426,7 +438,7 @@
     display: block;
     font-family: var(--font-retro, ui-monospace, monospace);
     font-size: 13px;
-    color: var(--accent);
+    color: var(--halo-accent-ink);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -466,7 +478,7 @@
   }
   .t-info-btn:hover .t-open,
   .t-info-btn:focus-visible .t-open {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
     opacity: 1;
   }
   .t-info-btn:hover .t-title {

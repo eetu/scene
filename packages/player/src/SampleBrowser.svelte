@@ -247,7 +247,7 @@
     border-bottom: 1px solid var(--surface-line-2, var(--surface-line, var(--border)));
   }
   .dhead .dx {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
     font-weight: 700;
   }
   .dhead .dn {
@@ -280,7 +280,7 @@
   }
   .dhead .wav:hover {
     border-color: var(--accent);
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
   /* Two grouped columns (Sample specs | Playback/loop) sized to content so they
      sit close together, wrapping to one column only when there's no room. */
@@ -329,7 +329,7 @@
     }
   }
   h4 {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
     margin: 10px 0 4px;
     font-size: 11px;
     text-transform: uppercase;
@@ -366,13 +366,14 @@
     background: var(--panel-hi, var(--panel));
   }
   .row.sel {
-    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    background: var(--accent-dim);
+    box-shadow: inset 0 0 0 1px var(--accent);
   }
   .row.sel .sx {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
   .sx {
-    color: var(--surface-fg-dim, var(--muted));
+    color: var(--muted);
     flex: 0 0 auto;
     width: 24px;
   }

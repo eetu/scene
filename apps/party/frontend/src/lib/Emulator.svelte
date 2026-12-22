@@ -495,7 +495,7 @@
     border: 1px solid var(--accent);
     border-radius: 8px;
     background: var(--accent);
-    color: #0f0f0f;
+    color: var(--halo-on-accent);
     font-size: 15px;
     cursor: pointer;
   }
@@ -513,7 +513,7 @@
   /* Button chrome comes from the shared emu-bar.css. */
   .bar button.active {
     border-color: var(--accent);
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
   /* On phones the labelled buttons overflow the row (worse once the touch-only
      Keys button joins), so collapse them to icons. ESC has no icon, so its text
@@ -554,7 +554,7 @@
   }
   .snack > :global(svg) {
     flex: 0 0 auto;
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
   .snack-text {
     line-height: 1.35;
@@ -576,10 +576,10 @@
     cursor: pointer;
   }
   .snack-x:hover {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
   .err {
-    color: #ff4136;
+    color: var(--halo-danger);
   }
   .screen {
     width: 100%;

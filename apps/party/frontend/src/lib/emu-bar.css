@@ -22,6 +22,6 @@
   cursor: default;
 }
 .bar button.exit:hover {
-  border-color: #ff4136;
-  color: #ff4136;
+  border-color: var(--halo-danger);
+  color: var(--halo-danger);
 }

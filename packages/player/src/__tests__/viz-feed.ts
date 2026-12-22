@@ -167,11 +167,12 @@ export function installTheme(theme: "dark" | "light" = "dark") {
           "--halo-body": "#0f0f0f",
           "--halo-bg-main": "#252525",
           "--halo-bg-light": "#1c1c1c",
-          "--halo-text-main": "#d6d6d6",
-          "--halo-text-muted": "#8a8a8a",
-          "--halo-text-light": "#646464",
-          "--halo-border": "#1f1f1f",
-          "--halo-off-bg": "#404040",
+          "--halo-text-main": "#ededed",
+          "--halo-text-muted": "#9c9c9c",
+          "--halo-text-light": "#6f6f6f",
+          "--halo-border": "#3a3a3a",
+          "--halo-off-bg": "#4a4a4a",
+          "--halo-accent-ink": "#f78f08",
         }
       : {
           "--halo-body": "#f7f7f7",
@@ -182,9 +183,11 @@ export function installTheme(theme: "dark" | "light" = "dark") {
           "--halo-text-light": "#8a8a8a",
           "--halo-border": "#e2e2e2",
           "--halo-off-bg": "#d4d4d4",
+          "--halo-accent-ink": "#9a5806",
         };
   const app = {
     "--halo-accent": "#f78f08",
+    "--halo-on-accent": "#1a1a1a",
     "--halo-accent-soft": "rgba(247, 143, 8, 0.2)",
     "--bg": "var(--halo-body)",
     "--panel": "var(--halo-bg-main)",

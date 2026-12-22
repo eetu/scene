@@ -84,6 +84,7 @@ export class ChiptuneJsPlayer {
 
 		this.handlers = [];
 		this.gen = 0;
+		this.loadSeq = 0; // identifies the newest load(); stop() retires it
 		this.currentTime = 0;
 		this.workerReady = false;
 		this.nodeReady = false;
@@ -302,6 +303,7 @@ export class ChiptuneJsPlayer {
 	// so a separate selectSubsong could land while the tune is still opening and
 	// be undone by it. 0 is every module and every single-tune file.
 	load(url, subsong = 0) {
+		const seq = ++this.loadSeq;
 		fetch(url)
 			.then((r) => {
 				// fetch only rejects on a *network* failure, so an error status (or a
@@ -317,9 +319,12 @@ export class ChiptuneJsPlayer {
 				// still, so nothing under this floor can be a tune — it's an empty or
 				// truncated response.
 				if (ab.byteLength < MIN_TUNE_BYTES) throw new Error(`${ab.byteLength} bytes`);
-				this.play(ab, subsong);
+				// Stopped, or another track picked, while the bytes were in flight.
+				if (seq === this.loadSeq) this.play(ab, subsong);
 			})
-			.catch((e) => this.fireEvent('onError', { type: `Load (${e.message})` }));
+			.catch((e) => {
+				if (seq === this.loadSeq) this.fireEvent('onError', { type: `Load (${e.message})` });
+			});
 	}
 	play(buffer, subsong = 0) {
 		this.gen++;
@@ -328,6 +333,8 @@ export class ChiptuneJsPlayer {
 		this.worker.postMessage({ cmd: 'load', bytes: buffer, gen: this.gen, subsong }, [buffer]);
 	}
 	stop() {
+		this.loadSeq++;
+		this.gen++; // chunks already on their way to the worklet are stale
 		this.worker.postMessage({ cmd: 'stop' });
 		this.processNode?.port.postMessage({ cmd: 'flush', gen: this.gen });
 	}

@@ -219,7 +219,7 @@
     text-decoration: underline;
   }
   .legal a:hover {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
   }
   .grid {
     display: grid;
@@ -310,7 +310,7 @@
     gap: 4px;
   }
   .error {
-    color: #ff4136;
+    color: var(--halo-danger);
   }
   .muted {
     color: var(--muted);
@@ -319,7 +319,7 @@
     padding: 0 2px;
     background: none;
     border: none;
-    color: var(--accent);
+    color: var(--halo-accent-ink);
     text-decoration: underline;
     cursor: pointer;
     font: inherit;

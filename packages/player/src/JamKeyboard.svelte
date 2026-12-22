@@ -271,7 +271,7 @@
     gap: 6px;
     padding: 8px;
     border-top: 1px solid var(--surface-line-2, var(--border));
-    background: var(--panel-hi, var(--panel));
+    background: var(--panel);
   }
   .bar {
     display: flex;
@@ -282,7 +282,7 @@
     flex-wrap: wrap;
   }
   .lbl {
-    color: var(--accent);
+    color: var(--halo-accent-ink);
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
@@ -305,7 +305,7 @@
     padding: 0;
     border: 1px solid var(--border);
     border-radius: 4px;
-    background: var(--panel);
+    background: var(--panel-hi, var(--panel));
     color: var(--text);
     cursor: pointer;
     line-height: 1;

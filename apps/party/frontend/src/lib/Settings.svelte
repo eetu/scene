@@ -171,7 +171,7 @@
     border-color: var(--accent);
   }
   .seg button.on {
-    color: var(--bg);
+    color: var(--halo-on-accent);
     background: var(--accent);
     border-color: var(--accent);
   }

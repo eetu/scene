@@ -6,7 +6,11 @@
 // left alone (desktop uses the chevrons + click-to-place-cursor). Pair with
 // `touch-action: pan-y` on the node so the browser keeps vertical panning while
 // horizontal moves reach us.
-export type PageSwipeOpts = { onPage: (dir: 1 | -1) => void };
+export type PageSwipeOpts = {
+  onPage: (dir: 1 | -1) => void;
+  /** One page per swipe, however long the drag. */
+  once?: boolean;
+};
 
 const DECIDE = 10; // px before we commit to "this is a horizontal swipe"
 const STEP = 60; // px of horizontal travel per channel paged (continuous stepping)
@@ -23,6 +27,10 @@ export function pageSwipe(node: HTMLElement, opts: PageSwipeOpts) {
 
   function down(e: PointerEvent) {
     if (e.pointerType === "mouse") return;
+    if (!e.isPrimary) {
+      active = false; // a second finger makes it a pinch
+      return;
+    }
     active = true;
     horizontal = false;
     paged = false;
@@ -40,6 +48,12 @@ export function pageSwipe(node: HTMLElement, opts: PageSwipeOpts) {
     }
     if (!horizontal) return;
     e.preventDefault(); // stop text-select / rubber-band once committed
+    if (o.once) {
+      if (Math.abs(e.clientX - anchorX) < STEP) return;
+      active = false;
+      o.onPage(e.clientX < anchorX ? 1 : -1);
+      return;
+    }
     // Page one channel for each STEP crossed since the last page — so holding the
     // drag keeps advancing tracks smoothly instead of stopping after one.
     while (e.clientX - anchorX <= -STEP) {

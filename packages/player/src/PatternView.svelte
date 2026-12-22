@@ -183,7 +183,7 @@
     flex-direction: column;
     justify-content: center;
     gap: 2px;
-    color: var(--accent);
+    color: var(--halo-accent-ink);
     font-size: 11px;
     line-height: 1;
   }
@@ -227,7 +227,7 @@
   .ms.s.on {
     background: var(--accent);
     border-color: var(--accent);
-    color: var(--bg);
+    color: var(--halo-on-accent);
   }
 
   .cell {

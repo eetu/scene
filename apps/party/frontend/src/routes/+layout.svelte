@@ -3,7 +3,7 @@
   import "@scene/design/halo.css";
   import "#lib/player-host.ts"; // register the @scene/player host once, before playback
 
-  import { theme } from "@scene/design";
+  import { ContextMenu, theme } from "@scene/design";
   import type { Snippet } from "svelte";
 
   let { children }: { children: Snippet } = $props();
@@ -45,6 +45,7 @@
 </script>
 
 {@render children()}
+<ContextMenu />
 
 <style>
   /* Authentic Amiga system font (TopazPlus a1200, 8×16 bitmap) for the tracker
