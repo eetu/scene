@@ -22,7 +22,7 @@
   } from "@lucide/svelte";
   import { contextMenu, type MenuSpec } from "@scene/design";
 
-  import { assetUrl, bundleUrl, diskUrl, fileUrl, type ProductionFile } from "./api";
+  import { assetUrl, bundleUrl, diskUrl, fileUrl, imageUrl, type ProductionFile } from "./api";
   import EjsEmulator from "./EjsEmulator.svelte";
   import Emulator from "./Emulator.svelte";
   import ImageViewer from "./ImageViewer.svelte";
@@ -56,10 +56,18 @@
     onfile?: (relPath: string) => void;
     /** Where this production sits in its category. When given, the image tools
      *  step through the category instead of this production's own images. */
-    gallery?: { index: number; total: number; step: (dir: 1 | -1) => void };
+    gallery?: {
+      index: number;
+      total: number;
+      step: (dir: 1 | -1) => void;
+      /** The category has moved on, but `files` are still the previous picture's. */
+      pending: boolean;
+      /** Picture URLs after and before this one, nearest first. */
+      ahead: string[];
+      behind: string[];
+    };
   } = $props();
 
-  const NATIVE_IMG = new Set(["image/gif", "image/jpeg", "image/png", "image/bmp"]);
   const NATIVE_VIDEO = new Set(["video/mp4", "video/webm", "video/quicktime"]);
   // The text viewer loads the whole file into the DOM. A binary misclassified as
   // text/plain (an oddly-named exe) would then crash the tab, so cap it and fall
@@ -190,15 +198,24 @@
   }
   const nav = $derived.by(() => {
     if (gallery) {
-      const { index, total, step } = gallery;
+      const { index, total, step, pending, ahead, behind } = gallery;
       return {
+        pending,
+        ahead,
+        behind,
         label: `${index + 1} / ${total}`,
         prev: index > 0 ? () => step(-1) : undefined,
         next: index + 1 < total ? () => step(1) : undefined,
       };
     }
     if (images.length < 2 || imgIndex < 0) return { label: "" };
+    const at = (i: number) => {
+      const f = images[(i + images.length) % images.length];
+      return imageUrl(f.hash, f.filename);
+    };
     return {
+      ahead: [at(imgIndex + 1)],
+      behind: [at(imgIndex - 1)],
       label: `${imgIndex + 1} / ${images.length}`,
       prev: () => stepOwn(-1),
       next: () => stepOwn(1),
@@ -342,13 +359,14 @@
              {#key}: the viewer stays mounted across images, which is what keeps
              fullscreen open while stepping. -->
         <ImageViewer
-          src={NATIVE_IMG.has(selected.mime)
-            ? fileUrl(selected.hash)
-            : assetUrl(selected.hash, "png")}
+          src={imageUrl(selected.hash, selected.filename)}
           alt={selected.filename}
           onprev={nav.prev}
           onnext={nav.next}
           navLabel={nav.label}
+          pending={nav.pending}
+          ahead={nav.ahead}
+          behind={nav.behind}
         />
       {:else if selected.mime.startsWith("video/")}
         <!-- svelte-ignore a11y_media_has_caption -->

@@ -35,8 +35,19 @@ const imageFile = (hash: string, name: string) => ({
   size: PNG.length,
 });
 
-async function openPicture(context: BrowserContext, page: Page) {
-  await context.route("**/api/file/*", (r) => r.fulfill({ contentType: "image/png", body: PNG }));
+/** `slow` holds a picture back, by hash, as the transcoder does on a first view. */
+async function openPicture(
+  context: BrowserContext,
+  page: Page,
+  slow: Record<string, Promise<void>> = {},
+) {
+  const requested: string[] = [];
+  await context.route("**/api/file/*", async (r) => {
+    const hash = r.request().url().split("/").pop()!;
+    requested.push(hash);
+    await slow[hash];
+    await r.fulfill({ contentType: "image/png", body: PNG });
+  });
   await context.route("**/api/parties/*/productions", (r) =>
     r.fulfill({
       json: {
@@ -63,6 +74,13 @@ async function openPicture(context: BrowserContext, page: Page) {
   });
   await page.goto(`/${SLUG}?p=g1`);
   await expect(picture(page)).toHaveAttribute("alt", "One.png");
+  return requested;
+}
+
+function gate() {
+  let open = () => {};
+  const until = new Promise<void>((done) => (open = done));
+  return { until, open };
 }
 
 const viewer = (page: Page) => page.getByRole("group", { name: "image viewer" });
@@ -87,6 +105,33 @@ test("arrow keys and the drawer step through the category, stopping at its ends"
 
   await page.keyboard.press("ArrowLeft");
   await expect(picture(page)).toHaveAttribute("alt", "Two.png");
+});
+
+test("the next pictures load ahead, once each", async ({ context, page }) => {
+  const requested = await openPicture(context, page);
+  await expect.poll(() => requested).toEqual(["hash1", "hash2", "hash3"]);
+  await page.keyboard.press("ArrowRight");
+  await expect(picture(page)).toHaveAttribute("alt", "Two.png");
+  await page.keyboard.press("ArrowRight");
+  await expect(picture(page)).toHaveAttribute("alt", "Three.png");
+  await expect(viewer(page)).toHaveAttribute("aria-busy", "false");
+  expect(requested.filter((h) => h !== "hash1")).toEqual(["hash2", "hash3"]);
+});
+
+test("a slow picture clears the old one away, and is asked for once", async ({ context, page }) => {
+  const second = gate();
+  const requested = await openPicture(context, page, { hash2: second.until });
+  await expect.poll(() => requested).toEqual(["hash1", "hash2"]); // already on its way
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer(page).getByRole("status")).toHaveText("loading…");
+  await expect(picture(page)).toHaveCSS("opacity", "0", { timeout: 1000 });
+  await page.screenshot({ path: test.info().outputPath("loading.png") });
+
+  second.open();
+  await expect(picture(page)).toHaveCSS("opacity", "1");
+  await expect(picture(page)).toHaveAttribute("alt", "Two.png");
+  await expect(viewer(page).getByRole("status")).toHaveCount(0);
+  expect(requested.filter((h) => h === "hash2")).toHaveLength(1);
 });
 
 test("the drawer slides away when the pointer rests", async ({ context, page }) => {
