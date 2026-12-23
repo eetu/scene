@@ -609,6 +609,11 @@ async fn video_overrides(
     ))
 }
 
+/// Names how the transcoder turns a still into a PNG. Change it when that output
+/// changes, so cached PNGs are made again; `IMAGE_VERSION` in the frontend's `api.ts`
+/// does the same for browser caches.
+const IMAGE_RECIPE: &str = "aspect-from-size";
+
 /// Derived asset by `<hash>.<target>` (png|mp4). Served from the on-disk cache;
 /// on a miss, the source bytes are sent to the transcoder sidecar, the result
 /// cached (write-to-`.partial`-then-rename), recorded in `derived`, and served.
@@ -650,12 +655,12 @@ async fn api_asset(
     let (party_dir, party_rel) = rel_path.split_once('/').ok_or(AppError::NotFound)?;
     let (fps, audio_plan, seed) = match kind {
         "video" => video_overrides(&state, party_dir, party_rel, &category).await?,
-        _ => (None, None, String::new()),
+        _ => (None, None, IMAGE_RECIPE.to_string()),
     };
 
-    // With overrides in play the source hash no longer identifies the output, so the
-    // recipe is folded into the ledger's `target` (`mp4+<v>`) and the cache filename.
-    // Rows for a superseded recipe simply go unreferenced.
+    // With a recipe in play the source hash no longer identifies the output, so it is
+    // folded into the ledger's `target` (`mp4+<v>`) and the cache filename. Rows for a
+    // superseded recipe simply go unreferenced.
     let (ledger_target, cache_rel) = if seed.is_empty() {
         (target.clone(), format!("{hash}.{target}"))
     } else {
