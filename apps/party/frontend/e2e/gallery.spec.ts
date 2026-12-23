@@ -8,6 +8,21 @@ const PNG = Buffer.from(
   "base64",
 );
 
+/** A black one-bit BMP. */
+function bmp(width: number, height: number): Buffer {
+  const stride = Math.ceil(width / 32) * 4;
+  const b = Buffer.alloc(62 + stride * height);
+  b.write("BM");
+  b.writeUInt32LE(b.length, 2);
+  b.writeUInt32LE(62, 10); // where the pixels start
+  b.writeUInt32LE(40, 14);
+  b.writeInt32LE(width, 18);
+  b.writeInt32LE(height, 22);
+  b.writeUInt16LE(1, 26);
+  b.writeUInt16LE(1, 28); // bits per pixel
+  return b;
+}
+
 const prods = ["One", "Two", "Three"].map((title, i) => ({
   id: `g${i + 1}`,
   category: "Graphics",
@@ -35,18 +50,19 @@ const imageFile = (hash: string, name: string) => ({
   size: PNG.length,
 });
 
-/** `slow` holds a picture back, by hash, as the transcoder does on a first view. */
+/** `slow` holds a picture back, by hash, as the transcoder does on a first view;
+ *  `body` is what every picture is. */
 async function openPicture(
   context: BrowserContext,
   page: Page,
-  slow: Record<string, Promise<void>> = {},
+  { slow = {}, body = PNG }: { slow?: Record<string, Promise<void>>; body?: Buffer } = {},
 ) {
   const requested: string[] = [];
   await context.route("**/api/file/*", async (r) => {
     const hash = r.request().url().split("/").pop()!;
     requested.push(hash);
     await slow[hash];
-    await r.fulfill({ contentType: "image/png", body: PNG });
+    await r.fulfill({ contentType: "application/octet-stream", body });
   });
   await context.route("**/api/parties/*/productions", (r) =>
     r.fulfill({
@@ -120,7 +136,7 @@ test("the next pictures load ahead, once each", async ({ context, page }) => {
 
 test("a slow picture clears the old one away, and is asked for once", async ({ context, page }) => {
   const second = gate();
-  const requested = await openPicture(context, page, { hash2: second.until });
+  const requested = await openPicture(context, page, { slow: { hash2: second.until } });
   await expect.poll(() => requested).toEqual(["hash1", "hash2"]); // already on its way
   await page.keyboard.press("ArrowRight");
   await expect(viewer(page).getByRole("status")).toHaveText("loading…");
@@ -132,6 +148,23 @@ test("a slow picture clears the old one away, and is asked for once", async ({ c
   await expect(picture(page)).toHaveAttribute("alt", "Two.png");
   await expect(viewer(page).getByRole("status")).toHaveCount(0);
   expect(requested.filter((h) => h === "hash2")).toHaveLength(1);
+});
+
+test("a 320x200 picture fills a 4:3 shape, in the pane and in fullscreen", async ({
+  context,
+  page,
+}) => {
+  await openPicture(context, page, { body: bmp(320, 200) });
+  const shape = async () => {
+    const { width, height } = (await picture(page).boundingBox())!;
+    return width / height;
+  };
+  await expect.poll(shape).toBeCloseTo(4 / 3, 2);
+  await page.keyboard.press("f");
+  await expect(viewer(page)).toHaveClass(/\bfs\b/);
+  await expect.poll(shape).toBeCloseTo(4 / 3, 2);
+  const [pic, stage] = [await picture(page).boundingBox(), await viewer(page).boundingBox()];
+  expect(pic!.height).toBeCloseTo(stage!.height, 0); // the window is wider than 4:3
 });
 
 test("the drawer slides away when the pointer rests", async ({ context, page }) => {
