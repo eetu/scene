@@ -22,6 +22,8 @@
 //! Same shape as `../scribe`'s `press` Rust ffmpeg worker: it shells out to the
 //! `ffmpeg` CLI, so there's no need for a non-Rust runtime.
 
+mod aspect;
+
 use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
@@ -385,6 +387,15 @@ async fn image(
 ) -> Result<Response, Error> {
     let ext = safe_ext(&q.ext)?;
     check_body(&body)?;
+    // Bake the pixel aspect into square pixels, so that Amiga and DOS graphics show
+    // at their intended proportions. Only ever stretched, never shrunk: a 640x256
+    // picture with 1:2 pixels becomes 640x512 and keeps all its columns. An undefined
+    // aspect counts as 1.
+    let square = "scale=w='iw*max(sar,1)':h='ih/min(sar,1)',setsar=1";
+    let filter = match aspect::pixel_aspect(&body) {
+        Some((w, h)) => format!("setsar={w}/{h},{square}"),
+        None => square.to_string(),
+    };
     // `-frames:v 1` takes the first frame of multi-image/animated inputs.
     let png = transcode(
         &cfg,
@@ -399,12 +410,8 @@ async fn image(
                 paths[0].as_str(),
                 "-frames:v",
                 "1",
-                // Bake the source sample aspect into square pixels, so Amiga
-                // non-square-pixel graphics (e.g. an ILBM tagged 5:6 via CAMG)
-                // display at their intended proportions instead of stretched.
-                // No-op for square-pixel sources (sar 1:1 / undefined → 1).
                 "-vf",
-                "scale=iw*sar:ih,setsar=1",
+                filter.as_str(),
                 out,
             ]
             .map(String::from)

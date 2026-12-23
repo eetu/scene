@@ -8,9 +8,12 @@
   import { pageSwipe } from "@scene/player";
   import { onMount } from "svelte";
 
+  import { screenShape } from "./screen-shape";
+
   let {
     src,
     alt = "",
+    raw = false,
     onprev,
     onnext,
     navLabel = "",
@@ -20,6 +23,8 @@
   }: {
     src: string;
     alt?: string;
+    /** `src` is the file itself, not the transcoder's square-pixel PNG. */
+    raw?: boolean;
     /** Step to the neighbouring image; leave out at an end. */
     onprev?: () => void;
     onnext?: () => void;
@@ -39,6 +44,12 @@
   const fs = $derived(native || pseudo);
   let failedSrc = $state<string | null>(null);
   let loadedSrc = $state<string | null>(null);
+  let shape = $state<number | null>(null); // width over height, when not the file's own
+  function onLoad(e: Event) {
+    const img = e.currentTarget as HTMLImageElement;
+    shape = raw ? screenShape(img.naturalWidth, img.naturalHeight) : null;
+    loadedSrc = src;
+  }
   const failed = $derived(!pending && failedSrc === src);
   // An <img> goes on showing its old picture until the new one has arrived.
   const loading = $derived(pending || (loadedSrc !== src && failedSrc !== src));
@@ -157,7 +168,9 @@
       {alt}
       draggable="false"
       onclick={onImageClick}
-      onload={() => (loadedSrc = src)}
+      class:shaped={shape != null}
+      style:--shape={shape}
+      onload={onLoad}
       onerror={() => (failedSrc = src)}
     />
   {/if}
@@ -251,6 +264,18 @@
   }
   .fs.shown img {
     cursor: zoom-out;
+  }
+  img.shaped {
+    aspect-ratio: var(--shape);
+    object-fit: fill;
+  }
+  /* As large as fits: object-fit would go by the file's own shape. */
+  .fs {
+    container-type: size;
+  }
+  .fs img.shaped {
+    width: min(100cqw, 100cqh * var(--shape));
+    height: auto;
   }
   .pseudo {
     position: fixed;

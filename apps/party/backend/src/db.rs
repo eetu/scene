@@ -194,9 +194,10 @@ CREATE TABLE IF NOT EXISTS meta (
 -- bytes live at cache_dir/<rel_cache>; this row records that they exist.
 CREATE TABLE IF NOT EXISTS derived (
   content_hash TEXT NOT NULL,
-  -- png|mp4, or mp4+<v> when party config alters the output (an fps override or a
-  -- sidecar audio track — see routes::video_overrides). <v> hashes those inputs, so
-  -- editing them yields a new row rather than serving the previous mux.
+  -- mp4, or <target>+<v> where <v> hashes what else shapes the output: for an mp4,
+  -- party config (an fps override or a sidecar audio track — see
+  -- routes::video_overrides); for a png, routes::IMAGE_RECIPE. Changing those yields
+  -- a new row rather than serving the previous output.
   target       TEXT NOT NULL,
   rel_cache    TEXT NOT NULL,
   status       TEXT NOT NULL,          -- ok|failed

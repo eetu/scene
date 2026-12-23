@@ -43,10 +43,10 @@
     "playwright": "^1.66.0",
     "prettier": "^3.10.3",
     "prettier-plugin-svelte": "^4.2.0",
-    "svelte": "^5.60.2",
+    "svelte": "^5.61.1",
     "svelte-check": "^4.8.1",
     "typescript": "^6.0.2",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vite-plugin-qrcode": "^0.4.1",
     "vitest": "^5.1.2",
     "vitest-browser-svelte": "^3.1.0"

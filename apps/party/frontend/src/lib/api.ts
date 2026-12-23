@@ -166,17 +166,26 @@ export function diskUrl(hash: string, filename: string | null): string {
   return `/api/file/${hash}/${encodeURI(filename || "disk.bin")}`;
 }
 
+/** Bump with `IMAGE_RECIPE` in the backend's `routes.rs`. Browsers keep a PNG for a
+ *  day, and its URL is otherwise the same. */
+const IMAGE_VERSION = 2;
+
 /** URL for a derived (transcoded) asset — `png` for non-native images, `mp4`
  *  for non-native video. Transcoded on demand by the backend + sidecar. */
 export function assetUrl(hash: string, target: "png" | "mp4"): string {
-  return `/api/asset/${hash}.${target}`;
+  return `/api/asset/${hash}.${target}${target === "png" ? `?v=${IMAGE_VERSION}` : ""}`;
 }
 
 const NATIVE_IMG = /\.(gif|jpe?g|png|bmp)$/i;
+/** Whether the browser can show a picture as it is, without the transcoder. */
+export function isNativeImage(filename: string): boolean {
+  return NATIVE_IMG.test(filename);
+}
+
 /** URL that shows a picture: browser-native formats raw, the rest as PNG. The
  *  backend derives an image's MIME type from its extension, so the name decides. */
 export function imageUrl(hash: string, filename: string): string {
-  return NATIVE_IMG.test(filename) ? fileUrl(hash) : assetUrl(hash, "png");
+  return isNativeImage(filename) ? fileUrl(hash) : assetUrl(hash, "png");
 }
 
 /** URL for a production's js-dos bundle (PC demos/intros). The `v` is the

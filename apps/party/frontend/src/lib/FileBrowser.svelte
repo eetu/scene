@@ -22,7 +22,15 @@
   } from "@lucide/svelte";
   import { contextMenu, type MenuSpec } from "@scene/design";
 
-  import { assetUrl, bundleUrl, diskUrl, fileUrl, imageUrl, type ProductionFile } from "./api";
+  import {
+    assetUrl,
+    bundleUrl,
+    diskUrl,
+    fileUrl,
+    imageUrl,
+    isNativeImage,
+    type ProductionFile,
+  } from "./api";
   import EjsEmulator from "./EjsEmulator.svelte";
   import Emulator from "./Emulator.svelte";
   import ImageViewer from "./ImageViewer.svelte";
@@ -361,6 +369,7 @@
         <ImageViewer
           src={imageUrl(selected.hash, selected.filename)}
           alt={selected.filename}
+          raw={isNativeImage(selected.filename)}
           onprev={nav.prev}
           onnext={nav.next}
           navLabel={nav.label}
