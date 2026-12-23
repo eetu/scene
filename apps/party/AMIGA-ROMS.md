@@ -41,6 +41,9 @@ Use `(030)`/`(040)` only for demos that actually need a 68030/68040 and/or an FP
 (they crash on the base A1200 68020 with a Line-F `#8000000B` or illegal-instruction
 `#80000004` guru). Most AGA demos are fine as `(AGA)`.
 
+The 030/040 machines run without an MMU, as emulating one costs about a third of the
+speed.
+
 ## Running a demo locally (fs-uae)
 
 ```sh
