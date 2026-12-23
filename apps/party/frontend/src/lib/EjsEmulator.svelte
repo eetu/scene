@@ -165,6 +165,20 @@
     bootFailed = false;
     clearBootTimer();
     preserveNipple(); // window.nipplejs is definitely present now — stash a copy
+    if (core === "amiga") disableMmu();
+  }
+  // PUAE's A4030/A4040 presets emulate the MMU, which takes about a third of the
+  // speed in WASM. No core option turns it off, but the core applies this file on
+  // top of the preset. Write it once the saves folder is mounted: the mount hides
+  // anything put there earlier.
+  function disableMmu() {
+    const emu = w().EJS_emulator as {
+      on: (event: string, cb: () => void) => void;
+      gameManager: { writeFile: (path: string, data: string) => void };
+    };
+    emu.on("saveDatabaseLoaded", () =>
+      emu.gameManager.writeFile("/data/saves/PUAE/puae_libretro_global.uae", "mmu_model=0\n"),
+    );
   }
   function startBootWatchdog() {
     clearBootTimer();
