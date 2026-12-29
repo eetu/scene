@@ -176,16 +176,19 @@ export function assetUrl(hash: string, target: "png" | "mp4"): string {
   return `/api/asset/${hash}.${target}${target === "png" ? `?v=${IMAGE_VERSION}` : ""}`;
 }
 
-const NATIVE_IMG = /\.(gif|jpe?g|png|bmp)$/i;
-/** Whether the browser can show a picture as it is, without the transcoder. */
-export function isNativeImage(filename: string): boolean {
-  return NATIVE_IMG.test(filename);
-}
+export type Picture = {
+  src: string;
+  alt: string;
+  /** `src` is the file itself, not the transcoder's square-pixel PNG. */
+  raw: boolean;
+};
 
-/** URL that shows a picture: browser-native formats raw, the rest as PNG. The
+const NATIVE_IMG = /\.(gif|jpe?g|png|bmp)$/i;
+/** A picture as the browser can show it: its own formats raw, the rest as PNG. The
  *  backend derives an image's MIME type from its extension, so the name decides. */
-export function imageUrl(hash: string, filename: string): string {
-  return isNativeImage(filename) ? fileUrl(hash) : assetUrl(hash, "png");
+export function pictureOf(hash: string, filename: string): Picture {
+  const raw = NATIVE_IMG.test(filename);
+  return { src: raw ? fileUrl(hash) : assetUrl(hash, "png"), alt: filename, raw };
 }
 
 /** URL for a production's js-dos bundle (PC demos/intros). The `v` is the

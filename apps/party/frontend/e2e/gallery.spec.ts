@@ -51,11 +51,15 @@ const imageFile = (hash: string, name: string) => ({
 });
 
 /** `slow` holds a picture back, by hash, as the transcoder does on a first view;
- *  `body` is what every picture is. */
+ *  `body` is what every picture is; `entries` is the party. */
 async function openPicture(
   context: BrowserContext,
   page: Page,
-  { slow = {}, body = PNG }: { slow?: Record<string, Promise<void>>; body?: Buffer } = {},
+  {
+    slow = {},
+    body = PNG,
+    entries = prods,
+  }: { slow?: Record<string, Promise<void>>; body?: Buffer; entries?: typeof prods } = {},
 ) {
   const requested: string[] = [];
   await context.route("**/api/file/*", async (r) => {
@@ -67,7 +71,7 @@ async function openPicture(
   await context.route("**/api/parties/*/productions", (r) =>
     r.fulfill({
       json: {
-        productions: prods,
+        productions: entries,
         kickstart_url: null,
         kickstart_a500_url: null,
         kickstart_a4000_url: null,
@@ -100,7 +104,12 @@ function gate() {
 }
 
 const viewer = (page: Page) => page.getByRole("group", { name: "image viewer" });
-const picture = (page: Page) => viewer(page).locator("img");
+/** The one on show; its neighbours in the strip are hidden from assistive tech. */
+const picture = (page: Page) => viewer(page).getByRole("img");
+const strip = (page: Page) => viewer(page).locator(".strip");
+/** How many pictures into the category the strip is scrolled. */
+const position = (page: Page) =>
+  strip(page).evaluate((el) => (el.scrollLeft / el.scrollWidth) * el.children.length);
 const tools = (page: Page) => page.getByRole("toolbar", { name: "image tools" });
 
 test("arrow keys and the drawer step through the category, stopping at its ends", async ({
@@ -121,6 +130,78 @@ test("arrow keys and the drawer step through the category, stopping at its ends"
 
   await page.keyboard.press("ArrowLeft");
   await expect(picture(page)).toHaveAttribute("alt", "Two.png");
+});
+
+test("a category's only entry steps through its own pictures", async ({ context, page }) => {
+  await openPicture(context, page, { entries: prods.slice(0, 1) });
+  await page.keyboard.press("ArrowRight");
+  await expect(picture(page)).toHaveAttribute("alt", "One-wip.png");
+  await expect(page).toHaveURL(/f=.*One-wip/);
+  await expect(tools(page)).toContainText("2 / 2");
+  await expect(tools(page).getByRole("button", { name: "next image" })).toBeDisabled();
+  await page.keyboard.press("ArrowLeft");
+  await expect(picture(page)).toHaveAttribute("alt", "One.png");
+});
+
+test("quick presses add up, and the URL gets only the last picture", async ({ context, page }) => {
+  await openPicture(context, page);
+  const visited: string[] = [];
+  page.on("framenavigated", (f) => visited.push(new URL(f.url()).searchParams.get("p") ?? ""));
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(/p=g3/);
+  await expect(picture(page)).toHaveAttribute("alt", "Three.png");
+  expect(visited).toEqual(["g3"]);
+});
+
+test("a sideways push on a trackpad moves one picture on", async ({ context, page }) => {
+  await openPicture(context, page);
+  await picture(page).hover();
+  const { width } = (await viewer(page).boundingBox())!;
+  await page.mouse.wheel(width * 0.7, 0);
+  await expect(page).toHaveURL(/p=g2/);
+  await expect(picture(page)).toHaveAttribute("alt", "Two.png");
+});
+
+test("a pick from the catalog shows at once, without sliding past the rest", async ({
+  context,
+  page,
+}) => {
+  await openPicture(context, page);
+  await page.evaluate(() => {
+    const el = document.querySelector(".strip")!;
+    const seen = ((window as unknown as { seen: number[] }).seen = [] as number[]);
+    el.addEventListener("scroll", () =>
+      seen.push((el.scrollLeft / el.scrollWidth) * el.children.length),
+    );
+  });
+  await page.getByRole("button", { name: /Three/ }).click();
+  await expect(picture(page)).toHaveAttribute("alt", "Three.png");
+  await expect(page).toHaveURL(/p=g3/);
+  const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+  for (const at of seen) expect(at).toBeCloseTo(2, 1);
+});
+
+test("the strip keeps its place through a resize and fullscreen", async ({ context, page }) => {
+  await openPicture(context, page);
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(/p=g2/);
+  for (const [width, height] of [
+    [1600, 900],
+    [700, 800],
+    [1280, 720],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(300); // for the browser to lose the place, if it will
+    expect(await position(page)).toBeCloseTo(1, 2);
+  }
+  for (const on of [true, false]) {
+    await page.keyboard.press("f");
+    await expect(viewer(page)).toHaveClass(on ? /\bfs\b/ : /^(?!.*\bfs\b)/);
+    await page.waitForTimeout(300);
+    expect(await position(page)).toBeCloseTo(1, 2);
+  }
+  await expect(page).toHaveURL(/p=g2/);
 });
 
 test("the next pictures load ahead, once each", async ({ context, page }) => {
@@ -209,46 +290,83 @@ test("the file list's context menu downloads without opening the file", async ({
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 780 }, hasTouch: true });
 
-  /** Synthetic touch pointers: Playwright's touchscreen can only tap. */
-  async function drag(page: Page, selector: string, dx: number, holdMs = 0) {
-    await page
-      .locator(selector)
-      .first()
-      .evaluate(
-        async (el, { dx, holdMs }) => {
-          const box = el.getBoundingClientRect();
-          const x = box.left + box.width / 2;
-          const y = box.top + box.height / 2;
-          const fire = (type: string, at: number) =>
-            el.dispatchEvent(
-              new PointerEvent(type, {
-                bubbles: true,
-                cancelable: true,
-                pointerType: "touch",
-                isPrimary: true,
-                clientX: at,
-                clientY: y,
-              }),
-            );
-          fire("pointerdown", x);
-          for (let i = 1; i <= 10; i++) if (dx) fire("pointermove", x + (dx * i) / 10);
-          if (holdMs) await new Promise((done) => setTimeout(done, holdMs));
-          fire("pointerup", x + dx);
-        },
-        { dx, holdMs },
-      );
+  /** A finger, as the browser's own scrolling sees it. Chromium only. */
+  async function finger(page: Page) {
+    const cdp = await page.context().newCDPSession(page);
+    const { x, y, width, height } = (await viewer(page).boundingBox())!;
+    const from = { x: x + width * 0.8, y: y + height / 2 };
+    const send = (type: "touchStart" | "touchMove" | "touchEnd", dx = 0) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x: from.x + dx, y: from.y }],
+      });
+    return {
+      down: () => send("touchStart"),
+      async drag(dx: number) {
+        for (let i = 1; i <= 10; i++) {
+          await send("touchMove", (dx * i) / 10);
+          await page.waitForTimeout(16);
+        }
+      },
+      up: () => send("touchEnd"),
+    };
   }
 
-  test("a swipe steps one picture, and a hold opens the file menu", async ({ context, page }) => {
+  test("the picture follows a finger, and falls back from a short drag", async ({
+    context,
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "Playwright can only drag a finger in Chromium");
     await openPicture(context, page);
-    await drag(page, ".stage", -250);
-    await expect(picture(page)).toHaveAttribute("alt", "Two.png");
-    await page.waitForTimeout(500);
-    await expect(picture(page)).toHaveAttribute("alt", "Two.png");
-    await drag(page, ".stage", 120);
-    await expect(picture(page)).toHaveAttribute("alt", "One.png");
+    const touch = await finger(page);
+    await touch.down();
+    await touch.drag(-120);
+    const held = await position(page);
+    expect(held).toBeGreaterThan(0.15);
+    expect(held).toBeLessThan(0.45);
+    await page.screenshot({ path: test.info().outputPath("phone-drag.png") });
+    await page.waitForTimeout(300); // at rest, so that letting go isn't a flick
+    await expect(page).toHaveURL(/p=g1/);
+    await touch.up();
+    await expect.poll(() => position(page)).toBeCloseTo(0, 2);
 
-    await drag(page, ".listpane .list button", 0, 700);
+    await touch.down();
+    await touch.drag(-220);
+    await touch.up();
+    await expect(page).toHaveURL(/p=g2/);
+    await expect(picture(page)).toHaveAttribute("alt", "Two.png");
+    expect(await position(page)).toBeCloseTo(1, 2);
+  });
+
+  test("the strip is locked while the page is zoomed in", async ({
+    context,
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "Playwright can only zoom the page in Chromium");
+    await openPicture(context, page);
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 2 });
+    await expect(strip(page)).toHaveCSS("overflow-x", "hidden");
+    await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
+    await expect(strip(page)).toHaveCSS("overflow-x", "auto");
+  });
+
+  test("a hold on a file opens its menu", async ({ context, page }) => {
+    await openPicture(context, page);
+    // Synthetic pointers: Playwright's touchscreen can only tap.
+    const row = page.locator(".listpane .list button").first();
+    const init = {
+      bubbles: true,
+      pointerType: "touch",
+      isPrimary: true,
+      clientX: 60,
+      clientY: 200,
+    };
+    await row.dispatchEvent("pointerdown", init);
+    await page.waitForTimeout(700);
+    await row.dispatchEvent("pointerup", init);
     await expect(page.getByRole("menuitem", { name: /Download/ })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("phone-menu.png") });
   });

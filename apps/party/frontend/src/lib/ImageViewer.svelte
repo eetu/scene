@@ -1,90 +1,74 @@
 <script lang="ts">
-  // Image viewer: the picture on a stage, with its tools (previous, next,
+  // Image viewer: pictures to slide through, with the tools (previous, next,
   // fullscreen) in a drawer that slides up from the bottom edge on pointer
   // movement or a tap, and away again when idle. The stage itself goes
   // fullscreen — or covers the viewport where the browser can't (iOS Safari) —
   // so the picture can change underneath without leaving it.
   import { ChevronLeft, ChevronRight, Maximize, Minimize } from "@lucide/svelte";
-  import { pageSwipe } from "@scene/player";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
+  import { SvelteMap, SvelteSet } from "svelte/reactivity";
 
+  import type { Picture } from "./api";
   import { screenShape } from "./screen-shape";
+  import Slider from "./Slider.svelte";
 
   let {
-    src,
-    alt = "",
-    raw = false,
-    onprev,
-    onnext,
-    navLabel = "",
-    pending = false,
-    ahead = [],
-    behind = [],
+    pictures,
+    index,
+    onshow,
   }: {
-    src: string;
-    alt?: string;
-    /** `src` is the file itself, not the transcoder's square-pixel PNG. */
-    raw?: boolean;
-    /** Step to the neighbouring image; leave out at an end. */
-    onprev?: () => void;
-    onnext?: () => void;
-    /** Position readout, e.g. "3 / 12". Its presence shows prev/next at all. */
-    navLabel?: string;
-    /** The host is still finding out what to show: `src` is the picture before. */
-    pending?: boolean;
-    /** Pictures either side of this one, nearest first, to load before they are
-     *  asked for. A format the browser can't show takes the transcoder a while. */
-    ahead?: string[];
-    behind?: string[];
+    pictures: Picture[];
+    index: number;
+    /** The user has moved on to another picture. */
+    onshow: (index: number) => void;
   } = $props();
 
   let stage = $state<HTMLElement | null>(null);
+  let slider = $state<Slider | null>(null);
   let native = $state(false); // OS fullscreen
   let pseudo = $state(false); // viewport overlay fallback
   const fs = $derived(native || pseudo);
-  let failedSrc = $state<string | null>(null);
-  let loadedSrc = $state<string | null>(null);
-  let shape = $state<number | null>(null); // width over height, when not the file's own
-  function onLoad(e: Event) {
-    const img = e.currentTarget as HTMLImageElement;
-    shape = raw ? screenShape(img.naturalWidth, img.naturalHeight) : null;
-    loadedSrc = src;
-  }
-  const failed = $derived(!pending && failedSrc === src);
-  // An <img> goes on showing its old picture until the new one has arrived.
-  const loading = $derived(pending || (loadedSrc !== src && failedSrc !== src));
 
+  let current = $state(untrack(() => index));
   let dir = $state<1 | -1>(1);
-  function step(d: 1 | -1) {
-    dir = d;
-    if (d > 0) onnext?.();
-    else onprev?.();
+  function onmove(to: number) {
+    dir = to > current ? 1 : -1;
+    current = to;
+    // One that failed on its way in gets another try when it is opened.
+    if (results.get(pictures[to]?.src)?.failed) results.delete(pictures[to].src);
   }
 
-  // Load the neighbours once this picture is up, one at a time so they don't
-  // compete with it, the way the user is heading first. Joined into a string so
-  // that a new array of the same URLs doesn't start over.
-  const queue = $derived(
-    (dir > 0 ? [...ahead, ...behind.slice(0, 1)] : [...behind, ...ahead.slice(0, 1)]).join("\n"),
-  );
-  let preloaded: HTMLImageElement[] = []; // held, so the browser keeps them
+  // Pictures load one at a time, so that they don't compete: this one, then its
+  // neighbours, the way the user is heading first. A format the browser can't show
+  // takes the transcoder a while.
+  const REACH = 2;
+  type Result = { failed: boolean; shape: number | null };
+  const results = new SvelteMap<string, Result>();
+  const requested = new SvelteSet<string>();
   $effect(() => {
-    if (loading || !queue) return;
-    const urls = queue.split("\n");
-    let stale = false;
-    void (async () => {
-      const kept = preloaded;
-      preloaded = [];
-      for (const url of urls) {
-        if (stale) return;
-        const had = kept.find((i) => i.getAttribute("src") === url);
-        const img = had ?? new Image();
-        preloaded.push(img);
-        if (!had) img.src = url;
-        await img.decode().catch(() => {}); // a bad one is reported when it is opened
-      }
-    })();
-    return () => (stale = true);
+    const next = [0, dir, 2 * dir, -dir, -2 * dir]
+      .map((by) => pictures[current + by]?.src)
+      .find((src) => src && !results.has(src));
+    if (next) requested.add(next);
+  });
+  const loading = $derived(!!pictures[current] && !results.has(pictures[current].src));
+
+  function onLoad(e: Event, { src, raw }: Picture) {
+    const { naturalWidth, naturalHeight } = e.currentTarget as HTMLImageElement;
+    results.set(src, {
+      failed: false,
+      shape: raw ? screenShape(naturalWidth, naturalHeight) : null, // when not the file's own
+    });
+  }
+
+  // Zoomed in with a pinch, a finger looks around the picture.
+  let zoomed = $state(false);
+  onMount(() => {
+    const view = window.visualViewport;
+    const check = () => (zoomed = (view?.scale ?? 1) > 1.01);
+    check();
+    view?.addEventListener("resize", check);
+    return () => view?.removeEventListener("resize", check);
   });
 
   const IDLE_MS = 2500;
@@ -118,7 +102,7 @@
   }
 
   // Mouse: movement reveals the tools and a click toggles fullscreen. Touch: a
-  // tap toggles the tools and a swipe steps.
+  // tap toggles the tools.
   let touch = false;
   function onImageClick() {
     if (!touch) void toggleFs();
@@ -130,8 +114,8 @@
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target as HTMLElement | null;
     if (t?.closest?.("input, textarea, [contenteditable], [role=dialog]")) return;
-    if (e.key === "ArrowLeft") step(-1);
-    else if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowLeft") slider?.step(-1);
+    else if (e.key === "ArrowRight") slider?.step(1);
     else if (e.key === "f" || e.key === "F") void toggleFs();
     else if (e.key === "Escape" && pseudo) pseudo = false;
     else return;
@@ -150,31 +134,45 @@
   class:fs
   class:pseudo
   class:shown
-  class:loading
   aria-busy={loading}
   role="group"
   aria-label="image viewer"
   onpointerdowncapture={(e) => (touch = e.pointerType !== "mouse")}
   onpointermove={(e) => e.pointerType === "mouse" && showTools()}
-  use:pageSwipe={{ once: true, onPage: step }}
 >
-  {#if failed}
-    <p class="err">could not decode image</p>
-  {:else}
-    <!-- The fullscreen button in the drawer is the keyboard route. -->
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-    <img
-      {src}
-      {alt}
-      draggable="false"
-      onclick={onImageClick}
-      class:shaped={shape != null}
-      style:--shape={shape}
-      onload={onLoad}
-      onerror={() => (failedSrc = src)}
-    />
-  {/if}
-  {#if loading}<p class="wait" role="status">loading…</p>{/if}
+  <Slider
+    bind:this={slider}
+    count={pictures.length}
+    {index}
+    locked={zoomed}
+    {onmove}
+    onsettle={onshow}
+  >
+    {#snippet slide(i)}
+      {#if Math.abs(i - current) <= REACH}
+        {@const picture = pictures[i]}
+        {@const result = results.get(picture.src)}
+        {#if result?.failed}
+          <p class="err">could not decode image</p>
+        {:else if requested.has(picture.src)}
+          <!-- The fullscreen button in the drawer is the keyboard route. -->
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+          <img
+            src={picture.src}
+            alt={picture.alt}
+            draggable="false"
+            onclick={onImageClick}
+            class:waiting={!result}
+            class:shaped={result?.shape != null}
+            style:--shape={result?.shape}
+            onload={(e) => onLoad(e, picture)}
+            onerror={() => results.set(picture.src, { failed: true, shape: null })}
+          />
+        {/if}
+        {#if !result}<p class="wait" role="status">loading…</p>{/if}
+      {/if}
+    {/snippet}
+  </Slider>
   <div
     class="tools"
     role="toolbar"
@@ -184,17 +182,22 @@
     onpointerleave={() => (overTools = false)}
     onpointerdown={showTools}
   >
-    {#if navLabel}
+    {#if pictures.length > 1}
       <button
-        onclick={() => step(-1)}
-        disabled={!onprev}
+        onclick={() => slider?.step(-1)}
+        disabled={current === 0}
         aria-label="previous image"
         title="Previous (←)"
       >
         <ChevronLeft size={20} />
       </button>
-      <span class="count">{navLabel}</span>
-      <button onclick={() => step(1)} disabled={!onnext} aria-label="next image" title="Next (→)">
+      <span class="count">{current + 1} / {pictures.length}</span>
+      <button
+        onclick={() => slider?.step(1)}
+        disabled={current === pictures.length - 1}
+        aria-label="next image"
+        title="Next (→)"
+      >
         <ChevronRight size={20} />
       </button>
     {/if}
@@ -211,13 +214,8 @@
 <style>
   .stage {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     height: 100%;
     overflow: hidden;
-    /* Horizontal drags are swipes; the browser keeps vertical pans and pinches. */
-    touch-action: pan-y pinch-zoom;
   }
   img {
     display: block;
@@ -231,7 +229,7 @@
   }
   /* The delay lets a picture that is already loaded replace the old one without a
      blink. */
-  .loading img {
+  img.waiting {
     opacity: 0;
     transition: opacity 0.1s 0.12s;
   }
