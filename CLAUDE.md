@@ -62,6 +62,20 @@ justfile           task runner — `just dev party`, `just build`, `just lint`
 - Backend dev needs each app's `backend/.env` (see `backend/.env.example`);
   `PARTY_OPEN=1` / `DEV_AUTH` bypass forward-auth locally.
 
+## Performance-testing Amiga demos
+
+- **Count the pictures a demo draws, not the emulator's fps.** `getFrameNum()`
+  counts emulated frames: ZIF reads a steady 50 while its heavy 3D part draws
+  about 4 new pictures a second.
+- To count them, hash the pixels of every frame the core uploads (wrap WebGL
+  `texImage2D` / `texSubImage2D`) and count the changes per second.
+- Report both numbers. Emulated fps below 50 means the demo runs slow; few
+  pictures at 50 means the emulated CPU is too slow for the demo.
+- Compare the same scene, matched by screenshot, and measure past the titles. A
+  faster emulated CPU reaches scenes earlier, so neither time nor frame number
+  lines two runs up.
+- Run one measurement at a time, as parallel runs share the CPU.
+
 ## Out of scope
 
 - Monorepo build daemons (Turborepo/Nx/Bazel) — plain workspaces + justfile.
