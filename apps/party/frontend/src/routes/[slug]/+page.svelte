@@ -20,7 +20,7 @@
   import { cueInOrder, playback, stop as stopPlayback, type Track, Transport } from "@scene/player";
   import { untrack } from "svelte";
 
-  import { api, imageUrl, type Production, type ProductionDetail } from "#lib/api.ts";
+  import { api, pictureOf, type Production, type ProductionDetail } from "#lib/api.ts";
   import FileBrowser from "#lib/FileBrowser.svelte";
   import { listKeys } from "#lib/listkeys.ts";
   import Settings from "#lib/Settings.svelte";
@@ -276,28 +276,19 @@
   const gallery = $derived.by(() => {
     const cur = selected;
     if (cur?.primary_kind !== "image") return undefined;
-    const list = inListOrder(prods.filter((p) => p.compo === cur.compo)).filter(
-      (p) => p.primary_kind === "image" && p.primary_hash,
+    const list = inListOrder(prods.filter((p) => p.compo === cur.compo)).flatMap((prod) =>
+      prod.primary_kind === "image" && prod.primary_hash && prod.primary_filename
+        ? [{ prod, picture: pictureOf(prod.primary_hash, prod.primary_filename) }]
+        : [],
     );
-    const index = list.findIndex((p) => p.id === cur.id);
+    const index = list.findIndex(({ prod }) => prod.id === cur.id);
     if (index < 0 || list.length < 2) return undefined;
-    const urls = (ps: Production[]) =>
-      ps.flatMap((p) =>
-        p.primary_hash && p.primary_filename ? [imageUrl(p.primary_hash, p.primary_filename)] : [],
-      );
-    const after = list.slice(index + 1, index + 3);
-    const before = list.slice(Math.max(0, index - 2), index).reverse();
     return {
       index,
-      total: list.length,
+      pictures: list.map(({ picture }) => picture),
       pending: detail?.production.id !== cur.id,
-      near: [...after, ...before],
-      ahead: urls(after),
-      behind: urls(before),
-      step: (dir: 1 | -1) => {
-        const next = list[index + dir];
-        if (next) select(next);
-      },
+      near: list.slice(Math.max(0, index - 2), index + 3).map(({ prod }) => prod),
+      show: (i: number) => select(list[i].prod),
     };
   });
 

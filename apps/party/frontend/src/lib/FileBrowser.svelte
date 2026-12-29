@@ -27,8 +27,8 @@
     bundleUrl,
     diskUrl,
     fileUrl,
-    imageUrl,
-    isNativeImage,
+    type Picture,
+    pictureOf,
     type ProductionFile,
   } from "./api";
   import EjsEmulator from "./EjsEmulator.svelte";
@@ -66,13 +66,10 @@
      *  step through the category instead of this production's own images. */
     gallery?: {
       index: number;
-      total: number;
-      step: (dir: 1 | -1) => void;
+      pictures: Picture[];
+      show: (index: number) => void;
       /** The category has moved on, but `files` are still the previous picture's. */
       pending: boolean;
-      /** Picture URLs after and before this one, nearest first. */
-      ahead: string[];
-      behind: string[];
     };
   } = $props();
 
@@ -196,37 +193,27 @@
   }
   const selected = $derived(files.find((f) => f.rel_path === selectedPath) ?? null);
 
-  // Image stepping, by the viewer's tools, arrow keys and swipes: through the
-  // category when the host supplies one (stopping at its ends), else around this
-  // production's own images.
+  // What the image viewer slides through: the category when the host supplies one,
+  // with the selected file in its production's place, else this production's own
+  // images.
   const images = $derived(visible.filter((f) => f.mime.startsWith("image/")));
-  const imgIndex = $derived(images.findIndex((f) => f.rel_path === selectedPath));
-  function stepOwn(dir: number) {
-    pick(images[(imgIndex + dir + images.length) % images.length].rel_path);
-  }
-  const nav = $derived.by(() => {
+  const slides = $derived.by(() => {
+    if (!selected) return { pictures: [], index: 0, show: () => {} };
+    const own = pictureOf(selected.hash, selected.filename);
     if (gallery) {
-      const { index, total, step, pending, ahead, behind } = gallery;
+      const { index, pictures, show, pending } = gallery;
       return {
-        pending,
-        ahead,
-        behind,
-        label: `${index + 1} / ${total}`,
-        prev: index > 0 ? () => step(-1) : undefined,
-        next: index + 1 < total ? () => step(1) : undefined,
+        index,
+        show,
+        pictures: pending ? pictures : pictures.map((p, i) => (i === index ? own : p)),
       };
     }
-    if (images.length < 2 || imgIndex < 0) return { label: "" };
-    const at = (i: number) => {
-      const f = images[(i + images.length) % images.length];
-      return imageUrl(f.hash, f.filename);
-    };
+    const index = images.indexOf(selected);
+    if (index < 0) return { pictures: [own], index: 0, show: () => {} };
     return {
-      ahead: [at(imgIndex + 1)],
-      behind: [at(imgIndex - 1)],
-      label: `${imgIndex + 1} / ${images.length}`,
-      prev: () => stepOwn(-1),
-      next: () => stepOwn(1),
+      index,
+      pictures: images.map((f) => pictureOf(f.hash, f.filename)),
+      show: (i: number) => pick(images[i].rel_path),
     };
   });
 
@@ -366,17 +353,7 @@
         <!-- Native formats stream raw; others are transcoded to PNG on demand. No
              {#key}: the viewer stays mounted across images, which is what keeps
              fullscreen open while stepping. -->
-        <ImageViewer
-          src={imageUrl(selected.hash, selected.filename)}
-          alt={selected.filename}
-          raw={isNativeImage(selected.filename)}
-          onprev={nav.prev}
-          onnext={nav.next}
-          navLabel={nav.label}
-          pending={nav.pending}
-          ahead={nav.ahead}
-          behind={nav.behind}
-        />
+        <ImageViewer pictures={slides.pictures} index={slides.index} onshow={slides.show} />
       {:else if selected.mime.startsWith("video/")}
         <!-- svelte-ignore a11y_media_has_caption -->
         <video
