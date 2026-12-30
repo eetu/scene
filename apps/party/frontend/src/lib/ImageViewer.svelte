@@ -102,12 +102,13 @@
   }
 
   // Mouse: movement reveals the tools and a click toggles fullscreen. Touch: a
-  // tap toggles the tools.
+  // tap opens fullscreen; there, or zoomed in, it toggles the tools.
   let touch = false;
-  function onImageClick() {
-    if (!touch) void toggleFs();
-    else if (shown) hideTools();
-    else showTools();
+  async function onImageClick() {
+    if (!touch) return void toggleFs();
+    if (fs || zoomed) return shown ? hideTools() : showTools();
+    await toggleFs();
+    showTools(); // the way back out is in the drawer
   }
 
   function onKey(e: KeyboardEvent) {

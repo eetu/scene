@@ -349,6 +349,15 @@ test.describe("on a phone", () => {
     const cdp = await context.newCDPSession(page);
     await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 2 });
     await expect(strip(page)).toHaveCSS("overflow-x", "hidden");
+
+    await expect(tools(page)).not.toBeInViewport({ timeout: 6000 });
+    // A tap while looking around. Synthetic: Playwright's own hangs when zoomed.
+    await picture(page).dispatchEvent("pointerdown", { bubbles: true, pointerType: "touch" });
+    await picture(page).dispatchEvent("click");
+    await expect(viewer(page)).toHaveClass(/\bshown\b/);
+    await page.waitForTimeout(300); // for fullscreen to open, if it will
+    await expect(viewer(page)).not.toHaveClass(/\bfs\b/);
+
     await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
     await expect(strip(page)).toHaveCSS("overflow-x", "auto");
   });
@@ -371,13 +380,28 @@ test.describe("on a phone", () => {
     await page.screenshot({ path: test.info().outputPath("phone-menu.png") });
   });
 
-  test("a tap brings up the drawer and another puts it away", async ({ context, page }) => {
-    await openPicture(context, page);
-    await expect(tools(page)).not.toBeInViewport({ timeout: 6000 });
-    await picture(page).tap();
-    await expect(tools(page)).toBeInViewport({ ratio: 0.9 });
-    await page.screenshot({ path: test.info().outputPath("phone-drawer.png") });
-    await picture(page).tap();
-    await expect(tools(page)).not.toBeInViewport({ timeout: 1000 });
-  });
+  for (const [where, native] of [
+    ["fullscreen", true],
+    ["the viewport overlay an iPhone gets", false],
+  ] as const) {
+    test(`a tap opens ${where}, and more taps toggle the drawer`, async ({ context, page }) => {
+      if (!native) {
+        await page.addInitScript(() => {
+          Object.assign(Element.prototype, { requestFullscreen: undefined });
+        });
+      }
+      await openPicture(context, page);
+      await expect(tools(page)).not.toBeInViewport({ timeout: 6000 });
+      await picture(page).tap();
+      await expect(viewer(page)).toHaveClass(native ? /\bfs\b/ : /\bpseudo\b/);
+      await expect(tools(page)).toBeInViewport({ ratio: 0.9 });
+      await page.screenshot({ path: test.info().outputPath("phone-drawer.png") });
+      await picture(page).tap();
+      await expect(tools(page)).not.toBeInViewport({ timeout: 1000 });
+      await expect(viewer(page)).toHaveClass(/\bfs\b/);
+      await picture(page).tap();
+      await tools(page).getByRole("button", { name: "exit fullscreen" }).tap();
+      await expect(viewer(page)).not.toHaveClass(/\bfs\b/);
+    });
+  }
 });
