@@ -18,7 +18,7 @@
     }
   },
   "dependencies": {
-    "@anarkisti/dab": "^0.2.5",
+    "@anarkisti/dab": "^0.2.8",
     "@anarkisti/korpi": "^0.7.0",
     "@glowbox/crt": "^1.13.2",
     "@glowbox/flip-dot": "^1.13.2",
@@ -27,16 +27,16 @@
     "@glowbox/svelte": "^1.13.2",
     "@glowbox/vfd": "^1.13.2",
     "@scene/design": "workspace:*",
-    "libsidplayfp-wasm": "^1.1.1",
+    "libsidplayfp-wasm": "^1.2.0",
     "xstate": "^5.33.5"
   },
   "peerDependencies": {
     "svelte": "^5"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@vitest/browser-playwright": "^5.1.2",
-    "playwright": "^1.66.0",
+    "playwright": "^1.66.1",
     "svelte": "^5.61.1",
     "typescript": "^6.0.2",
     "vite": "^8.4.4",
